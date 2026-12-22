@@ -24,6 +24,10 @@ Pick your subject at the top of the menu. On a phone, press Menu first.
 3. **Practice questions:** try before opening the solution. A wrong answer shows the step to look at.
 4. **Test simulator:** sit a timed test, then follow the revision order in the report.
 
+## Final exam practice
+
+[Final-Exam-Practice.pdf](final-exam/Final-Exam-Practice.pdf) has one paper per subject: four 25-mark questions each, then worked answers with marks for every step. To rebuild it after a change, run `node final-exam/build.mjs`.
+
 ## Run it from the source code
 
 Install [Node.js](https://nodejs.org) 22 or later. Open a terminal in this folder and run:
