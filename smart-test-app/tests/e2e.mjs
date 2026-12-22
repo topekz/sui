@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const url = new URL('../dist/index.html', import.meta.url).href, shots = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(shots, { recursive: true });
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL', m); } };
-const part = process.argv[2]; // pages-360 | pages-768 | pages-1280 | tutor | app; none = all
+const part = process.argv[2]; // pages-360 | pages-768 | pages-1280 | tutor-0..3 | controls | app; none = all
 const on = (x) => !part || part === x;
 const b = await chromium.launch();
 const open = async (w, h, opt = {}) => { const c = await b.newContext({ viewport: { width: w, height: h }, ...opt }); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); p.on('request', (r) => /^https?:/.test(r.url()) && p.errs.push('network: ' + r.url())); await p.goto(url); return p; };
 const go = async (p, h) => { await p.evaluate((x) => { location.hash = x; }, h); await p.waitForTimeout(120); };
 const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('smart-test:semm2223-t2:v1')));
 const btn = (p, n) => p.getByRole('button', { name: n, exact: true });
-const lessons = ['r1', 'r2', 'r3', 'r4', 'e1', 'e2', 'e3', 'f1', 'f2', 'f3'];
-const pages = ['dashboard', 'syllabus', 'tutor', 'formulas', 'practice', 'exam', 'results', 'progress', 'key', ...lessons.map((l) => 'lesson-' + l), ...lessons.map((l) => 'tutor-' + l), ...[1, 2, 3, 4, 5, 6].map((n) => 'practice-q' + n)];
+const lessons = ['r1', 'r2', 'r3', 'r4', 'e1', 'e2', 'e3', 'e4', 'f1', 'f2', 'f3'], notes = Array.from({ length: 10 }, (_, i) => 'n' + (i + 1));
+const pages = ['dashboard', 'syllabus', 'tutor', 'formulas', 'practice', 'exam', 'results', 'progress', 'key', ...lessons.map((l) => 'lesson-' + l), ...[...lessons, ...notes].map((l) => 'tutor-' + l), ...[1, 2, 3, 4, 5, 6].map((n) => 'practice-q' + n)];
 
 // 1. every page, three widths, both themes: no errors, no sideways overflow, no broken maths
 for (const [w, dark] of [[360, true], [768, false], [1280, false]]) {
@@ -28,13 +28,18 @@ for (const [w, dark] of [[360, true], [768, false], [1280, false]]) {
   ok(!p.errs.length, `${w}px errors: ${p.errs.slice(0, 3)}`); await p.context().close();
 }
 
-if (on('tutor')) {
+for (let k = 0; k < 4; k++) {
+if (!on(`tutor-${k}`)) continue;
 const p = await open(1280, 900);
 // 2. animation controls
-for (const l of lessons) {
+for (const l of [...lessons, ...notes].filter((_, i) => i % 4 === k)) {
   await go(p, 'tutor-' + l); const pl = p.getByTestId('player'), n = await pl.locator('[aria-label^="Step "]').count();
-  for (let i = 1; i <= n; i++) { await pl.locator(`[aria-label^="Step ${i}:"]`).click(); await p.waitForTimeout(40); ok((await pl.innerText()).includes(`Step ${i} of ${n}`), `tutor ${l} step ${i}`); if (l === 'r2' || l === 'e2' || l === 'f2' || l==='r4') { await p.waitForTimeout(900); await pl.screenshot({ path: `${shots}seq-${l}-${String(i).padStart(2, '0')}.png` }); } }
+  for (let i = 1; i <= n; i++) { await pl.locator(`[aria-label^="Step ${i}:"]`).click(); await p.waitForTimeout(40); ok((await pl.innerText()).includes(`Step ${i} of ${n}`), `tutor ${l} step ${i}`); if (l === 'r2' || l === 'e2' || l === 'f2' || ['r4', 'e4', 'n1', 'n2', 'n4', 'n5', 'n6', 'n7', 'n8', 'n10'].includes(l)) { await p.waitForTimeout(900); await pl.screenshot({ path: `${shots}seq-${l}-${String(i).padStart(2, '0')}.png` }); } }
 }
+ok(!p.errs.length, 'errors: ' + p.errs.slice(0, 3)); await p.context().close();
+}
+if (on('controls')) {
+const p = await open(1280, 900);
 await go(p, 'tutor-r1'); const pl = p.getByTestId('player'), lines = () => pl.locator('.line-in').count(), label = async () => (await pl.innerText()).match(/Step \d+ of \d+/)[0];
 ok(await btn(p, 'Previous step').isDisabled(), 'previous disabled at start');
 await btn(p, 'Next step').click(); ok((await lines()) === 2, 'next reveals a line'); await btn(p, 'Previous step').click(); ok((await lines()) === 1, 'previous hides a line');
@@ -54,13 +59,16 @@ await btn(p, 'Beginner mode').click(); ok(await p.getByText('Picture this.').isV
 await btn(p, '3 times larger').click(); ok(await p.getByText('Not quite.').isVisible(), 'check wrong'); await btn(p, '9 times larger').click(); ok(await p.getByText('Yes.').isVisible(), 'check right');
 const f0 = await p.locator('.text-2xl.text-an').first().innerText(); await p.locator('input[type=range]').nth(2).fill('2400'); const f1 = await p.locator('.text-2xl.text-an').first().innerText(); ok(Math.abs(parseFloat(f1) / parseFloat(f0) - 4) < 0.01, `lab: ${f0} -> ${f1}`);
 await btn(p, 'Mark as studied').click(); ok(!!(await store(p)).read.r1, 'studied saved');
+await go(p, 'lesson-e4'); ok(await p.getByText('How to answer this in the exam').isVisible() && await p.getByRole('link', { name: 'Two-stroke six-cylinder engine with a couple' }).isVisible(), 'in-line lesson'); await p.waitForTimeout(400); await p.screenshot({ path: shots + 'lesson-e4.png', fullPage: true });
+await go(p, 'syllabus'); await p.getByText('Flywheel, Exercise 2').click(); ok(await p.getByRole('link', { name: 'See it worked step by step' }).last().isVisible(), 'note answers'); await p.screenshot({ path: shots + 'syllabus-full.png', fullPage: true });
 await go(p, 'lesson-e2'); await p.locator('input[type=range]').first().fill('90'); ok(await p.getByText('1.5 mrω²').isVisible(), 'crank lab peak primary 1.5'); await btn(p, 'Turn the crank').click(); await p.waitForTimeout(300); await btn(p, 'Stop the crank').click();
 // 4. formulas
-await go(p, 'formulas'); const nF = await p.getByTestId('formula').count(); await p.getByRole('searchbox').fill('stroke'); const nS = await p.getByTestId('formula').count(); ok(nF === 22 && nS > 0 && nS < nF, `search ${nF} -> ${nS}`);
+await go(p, 'formulas'); const nF = await p.getByTestId('formula').count(); await p.getByRole('searchbox').fill('stroke'); const nS = await p.getByTestId('formula').count(); ok(nF === 28 && nS > 0 && nS < nF, `search ${nF} -> ${nS}`);
 await p.getByRole('searchbox').fill('zzz'); ok(await p.getByText('0 formulas').isVisible(), 'empty search'); await p.getByLabel('The question asks for').selectOption('size'); ok(await p.locator('ol a', { hasText: 'Solid-disc flywheel' }).isVisible(), 'guide');
 // 5. practice
 await go(p, 'key'); ok((await p.getByText('Locked.').count()) === 6, 'key locked'); await go(p, 'practice-q3');
 ok(!(await p.getByText('Worked solution').count()), 'solution hidden'); await btn(p, 'Hint').first().click(); ok(await p.getByText('The stroke is two crank radii.').isVisible(), 'hint'); await btn(p, 'Which formula?').first().click();
+await btn(p, 'Not sure how to start? Plan your answer').click(); ok(await p.getByText('First line to write').isVisible() && await p.getByText('Primary reverse,').isVisible(), 'plan'); await btn(p, 'Show the working, not the answer').first().click(); ok(await p.getByText('Work out the last value yourself.').isVisible(), 'working frame'); await p.waitForTimeout(400); await p.screenshot({ path: shots + 'help.png', fullPage: true });
 await btn(p, 'Submit answers').click(); ok(await p.getByRole('alert').isVisible() && !(await btn(p, 'Submit anyway').count()), 'blank submit refused');
 const fill = async (id, v, u) => { await p.locator(`#${id}`).fill(v); if (u) await p.locator(`#${id} + select`).selectOption(u); };
 await fill('a', '4', '–'); await fill('b', '1918.7', 'N'); await fill('c', '11512', 'N'); await p.getByRole('radio', { name: 'zero' }).check(); await btn(p, 'Submit answers').click();

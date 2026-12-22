@@ -1,6 +1,6 @@
 # Machines Test 2 Tutor
 
-A revision app for SEMM2223 Mechanics of Machines & Vibration, Test 2. It is based on past papers from 2020/21 to 2022/23: shaft balancing, engine balancing and flywheels.
+A revision app for SEMM2223 Mechanics of Machines & Vibration, Test 2. It is based on past papers from 2020/21 to 2022/23 and the lecture notes: shaft balancing, engine balancing and flywheels.
 
 ## Open it (nothing to install)
 

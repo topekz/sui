@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
 import { QUESTIONS, getQuestion, totalMarks } from '../content/questions';
 import { formula } from '../content/formulas';
+import { PLANS } from '../content/methods';
+import { MethodCard } from '../components/MethodCard';
+import { hideAnswers } from '../components/macros';
 import { topicOf } from '../content/lessons';
 import { markQuestion, type Answers } from '../engine/marking';
 import { Bullets, H1, H2, Panel, Rich, Tag, Tex, pct } from '../components/ui';
@@ -20,9 +23,15 @@ export function Practice({ id }: { id: string }) {
 }
 
 function PartHelp({ p }: { p: Part }) {
-  const [hint, setHint] = useState(false), [f, setF] = useState(false), F = p.formula ? formula(p.formula) : null;
-  return <div className="mt-3"><div className="flex flex-wrap gap-2"><button className="btn !min-h-10 text-sm" aria-expanded={hint} onClick={() => setHint(!hint)}>{hint ? 'Hide hint' : 'Hint'}</button>{F && <button className="btn !min-h-10 text-sm" aria-expanded={f} onClick={() => setF(!f)}>{f ? 'Hide formula' : 'Which formula?'}</button>}</div>
-    {hint && <p className="line-in mt-2 rounded-lg bg-raise p-3"><Rich t={p.hint} /></p>}{f && F && <div className="line-in mt-2 rounded-lg bg-raise p-3"><p className="font-semibold">{F.name}</p><Tex t={F.tex} block /><p><Rich t={F.when} /></p></div>}</div>;
+  const [work, setWork] = useState(false), [hint, setHint] = useState(false), [f, setF] = useState(false), F = p.formula ? formula(p.formula) : null;
+  return <div className="mt-3"><div className="flex flex-wrap gap-2"><button className="btn !min-h-10 text-sm" aria-expanded={hint} onClick={() => setHint(!hint)}>{hint ? 'Hide hint' : 'Hint'}</button>{F && <button className="btn !min-h-10 text-sm" aria-expanded={f} onClick={() => setF(!f)}>{f ? 'Hide formula' : 'Which formula?'}</button>}{p.kind === 'numeric' && <button className="btn !min-h-10 text-sm" aria-expanded={work} onClick={() => setWork(!work)}>{work ? 'Hide working' : 'Show the working, not the answer'}</button>}</div>
+    {hint && <p className="line-in mt-2 rounded-lg bg-raise p-3"><Rich t={p.hint} /></p>}{f && F && <div className="line-in mt-2 rounded-lg bg-raise p-3"><p className="font-semibold">{F.name}</p><Tex t={F.tex} block /><p><Rich t={F.when} /></p></div>}{work && <div className="line-in mt-2 rounded-lg bg-raise p-3"><p className="mb-1"><Rich t={p.methodNote} /></p>{p.method.map((m) => <Tex key={m} t={hideAnswers(m)} block />)}<p className="text-sm text-soft">Work out the last value yourself.</p></div>}</div>;
+}
+
+function PlanHelp({ id }: { id: string }) {
+  const [open, setOpen] = useState(false), P = PLANS[id];
+  return <section><button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide the plan' : 'Not sure how to start? Plan your answer'}</button>
+    {open && <div className="line-in mt-4 space-y-5"><div className="grid gap-5 md:grid-cols-3"><div><h3 className="mb-2">What you are given</h3><Bullets items={P.given} /></div><div><h3 className="mb-2">What to find</h3><p><Rich t={P.find} /></p></div><div><h3 className="mb-2">First line to write</h3><p><Rich t={P.first} /></p></div></div>{P.method && <MethodCard id={P.method} />}</div>}</section>;
 }
 
 function QuestionView({ q, v, n }: { q: Question; v: number; n: number }) {
@@ -43,6 +52,7 @@ function QuestionView({ q, v, n }: { q: Question; v: number; n: number }) {
     <div><p className="mb-2"><a className="prose-link" href="#practice">All questions</a></p><h1 className="mb-3 text-3xl">Question {q.n}: {q.title}</h1><div className="flex flex-wrap gap-2"><Tag>{topicOf(q.lessons[0]).title}</Tag><Tag>{q.difficulty}</Tag><Tag>{totalMarks(q)} marks</Tag>{v > 0 && <Tag tone="act">Similar question {v}</Tag>}</div></div>
     {done && <Panel><div className="flex flex-wrap items-center justify-between gap-4"><p className="text-xl"><strong data-testid="score">{done.got} of {done.total} marks</strong> <span className="text-soft">({pct(done.got / done.total)})</span></p><div className="flex flex-wrap gap-2"><button className="btn btn-main" onClick={similar}>Try a similar question</button><button className="btn" onClick={() => show(0)}>Full animated solution</button><button className="btn" onClick={() => set((z) => ({ drafts: { ...z.drafts, [key]: {} } }))}>Clear and retry</button></div></div></Panel>}
     <Panel><Statement q={q} /></Panel>
+    {!done && <PlanHelp id={q.id} />}
     {q.parts.map((p) => { const r = done?.parts.find((x) => x.id === p.id); return <section key={p.id} className="border-t border-line pt-5"><div className="mb-3 flex items-start justify-between gap-4"><p id={`${p.id}-q`} className="text-lg"><strong>({p.id})</strong> <Rich t={p.prompt} /></p><span className="shrink-0 font-semibold">[{p.marks}]</span></div><p className="mb-2 text-sm text-soft">{p.format}</p>
       <PartInput p={p} id={p.id} a={a[p.id]} onChange={(x) => setAns(p.id, x)} disabled={!!done} />{!done && <PartHelp p={p} />}{r && <div className="mt-3"><PartFeedback q={q} p={p} a={a[p.id]} r={r} onStep={show} onMark={(g) => remark(p.id, g)} /></div>}</section>; })}
     {!done && <div className="border-t border-line pt-5">{warn && <div role="alert" className="mb-4 rounded-xl border-[1.5px] border-un p-4"><p className="font-semibold">Some parts cannot be marked yet:</p><ul className="my-2 list-disc pl-5">{missing.map(({ p, m }) => <li key={p.id}>({p.id}) {m}</li>)}</ul>{started ? <button className="btn" onClick={() => submit(true)}>Submit anyway</button> : <p>Try at least one part before you see the solution.</p>}</div>}<button className="btn btn-main" onClick={() => submit(false)}>Submit answers</button></div>}

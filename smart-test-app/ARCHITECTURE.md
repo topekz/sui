@@ -5,7 +5,7 @@ React, TypeScript, Vite and Tailwind. No server, no account, no network request 
 | Folder | Holds |
 |---|---|
 | `src/engine/` | Mechanics calculations, units, number formatting, expression parser, marking. No React. |
-| `src/content/` | Lessons, formulas, animations, questions, source audit. Types in `types.ts`. |
+| `src/content/` | Lessons, formulas, animations, questions, source audit. Types in `types.ts`. Exam methods and question plans are in `methods.ts`, lecture-note examples in `noteExamples.ts`. |
 | `src/components/` | Animation player, SVG drawings, labs, answer inputs |
 | `src/pages/` | One file per screen |
 | `src/store/` | Saved progress and the statistics derived from it |

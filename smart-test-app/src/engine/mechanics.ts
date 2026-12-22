@@ -51,6 +51,15 @@ export function crankResultant(kind: CrankKind, phis: number[], theta: number, n
   }));
 }
 
+/** In-line engine: cylinder k fires at position order.indexOf(k); interval 720°/N (4-stroke) or 360°/N (2-stroke).
+ *  Sums are per unit mr and spacing d, with distances from the middle plane. */
+export function analyseInline(order: number[], strokes: 2 | 4, d = 1) {
+  const N = order.length, interval = (strokes * 180) / N, mid = (N + 1) / 2;
+  const cyl = [...order].sort((a, b) => a - b).map((id) => ({ id, d: (id - mid) * d, th: order.indexOf(id) * interval }));
+  const tot = (k: 1 | 2, arm: boolean) => sum(cyl.map((c) => polar(arm ? c.d : 1, k * c.th)));
+  return { interval, cyl, FP: tot(1, false), FS: tot(2, false), MP: tot(1, true), MS: tot(2, true) };
+}
+
 /** Torque segment: linear from T0 to T1 over dt seconds. */
 export interface Seg { T0: number; T1: number; dt: number }
 export interface Lobe { sign: 1 | -1; area: number; t0: number; t1: number; pieces: { a: number; b: number; dt: number }[] }

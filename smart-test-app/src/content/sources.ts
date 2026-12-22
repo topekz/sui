@@ -22,9 +22,32 @@ export const PAST: PastQuestion[] = [
   { paper: '2022/23-2', q: 'Q3', topic: 'flywheel', asks: 'Mean torque, power, inertia, max/min speed, disc size', scheme: '68 N·m, 17 090 W, 13.114 kg·m², r 0.291 m', recalculated: '68 N·m, 17 090 W, 12.96 kg·m², r 0.2903 m, t 0.1452 m', status: 'corrected', note: 'The scheme’s own energy list gives $E_{max} - E_{min} = 3360\\pi + 1849.6\\pi = 5209.6\\pi$ J, but it then uses the sum of the areas, $5273.6\\pi$. It also labels $80.8\\pi$ rad/s as the minimum speed; that is the **maximum** (253.8 rad/s). The minimum is $79.2\\pi$ = 248.8 rad/s.' },
 ];
 
+/** Slips found in the lecture slides when every worked example was recalculated (tests/notes.test.ts). */
+export const NOTE_ISSUES: { where: string; slide: string; correct: string; why: Rich }[] = [
+  { where: 'Chapter 5, Example 1(b): dynamic force at X', slide: '595 N at 74.4°', correct: '512.1 N at 88.8°', why: 'The slide **adds** $(mr)_Y$ when it finds $(mr)_X$. The two bearings share the load, so Y must be **subtracted**. Quick check: the total of the loads is only 0.557 kg·m, so 0.603 at one bearing is impossible with both loads between the bearings. The lecturer’s own “Final question” (15.95 N at 315°) and all the past-paper schemes agree with subtracting.' },
+  { where: 'Chapter 5, Example 1(b): static and maximum force', slide: 'R_X 26.98 N, R_Y 12.26 N; maximum 622 N and 93.3 N', correct: 'R_X 18.39 N, R_Y 11.04 N; maximum 530.5 N and 91.9 N', why: 'The free-body diagram uses 3g at A, but the question says 2 kg.' },
+  { where: 'Chapter 6, in-line Example 3: primary couple', slide: '0.002 kg·m², 87.73 N·m', correct: '0.003464 kg·m², 152 N·m', why: 'The vertical sum is $-0.005 + 0.001\\cos60^\\circ + 0.003\\cos60^\\circ = -0.003$. The slide writes $-0.001$. The diagrams and the rest of the method are right.' },
+  { where: 'Flywheel notes, second Type 2 example: flywheel inertia', slide: '0.812 kg·m²', correct: '0.182 kg·m²', why: 'Swapped digits: $0.614 - 0.432 = 0.182$. The next line of the slide uses the right value.' },
+  { where: 'Flywheel notes, same example: disc size', slide: 'd = 0.191 m, t = 0.0956 m', correct: 'd = 0.220 m, t = 0.110 m for a solid disc', why: 'The slide uses $I = mr^2$ but takes the volume of a solid disc. Every past-paper scheme uses $I = \\tfrac12mr^2$ for a disc. Ask your lecturer which one to use if the question does not say.' },
+  { where: 'Flywheel notes, Terms and Definition', slide: 'Work done per cycle = Tθ = P/ω = P/n', correct: 'Work done per cycle = Tθ = P/n', why: '$P/\\omega$ is the mean **torque**, not the work per cycle.' },
+  { where: 'Flywheel notes, Question 3(ii)', slide: 'Asks for the coefficient of fluctuation of energy, answers 0.127', correct: 'α = 0.127 is the speed coefficient; β = 0.47', why: 'Energy swing $40\\omega$ over work per cycle $50 \\times 1.7\\omega = 85\\omega$ gives $\\beta = 0.47$.' },
+];
+/** Answers to exercises that the slides leave unanswered. */
+export const NOTE_ANSWERS: { where: string; answer: Rich; seq?: string }[] = [
+  { where: 'Chapter 5, Example 2', answer: '(a) $m_C = 3.20$ kg at 128.7°, $m_D = 2.50$ kg at 323.1°. (b) On the bearings, X 39.8 N at 299.7° and Y 24.7 N at 216.9°. (c) Zero. Angles use the slide’s axes: 0° at the top, clockwise.' },
+  { where: 'Chapter 5, Example 3', answer: '$m_L = 0.142$ kg at 73.0°, $m_R = 0.110$ kg at 11.3°.', seq: 'n3' },
+  { where: 'Chapter 5, Final question', answer: '(a) $m_C = 0.101$ kg at 108.4°, $m_E = 0.113$ kg at 351.9°. (b) $m_B = 0.20$ kg, removed at 90°.', seq: 'n4' },
+  { where: 'Chapter 6, in-line Example 5', answer: 'Two-stroke, so 90° apart. $F_P = 0$, $F_S = 0$, $M_S = 0$, $M_P = 0.712\\,r\\omega^2$ N·m with $r$ in metres.' },
+  { where: 'Chapter 6, radial Example 1 (6 cylinders)', answer: '$F_{PD} = 5552$ N along the crank; the other three sets are balanced.' },
+  { where: 'Flywheel, Question 1', answer: '$T_{mean} = 133.3$ N·m, power 8378 W, $I = 70.7$ kg·m².' },
+  { where: 'Flywheel, Exercise 1', answer: '500 rpm, $\\alpha = 0.02$, $T_{mean} = 20$ N·m, power 1047 W, $r = 0.289$ m.', seq: 'n9' },
+  { where: 'Flywheel, Exercise 2', answer: '$\\Delta t = 0.1$ s, 6000 per hour, $\\alpha = 0.0575$, 514.4 and 485.6 rpm, add 5.62 kg·m².', seq: 'n10' },
+];
+
 export const MISSING: Rich[] = [
-  'No official syllabus or course outline was supplied. The topics here come from what the four past papers actually test.',
-  'No formula sheet was supplied. Formulas come from the worked schemes; the few standard results added to explain them are labelled “supporting theory”.',
-  'No learning outcomes or topic weightings were supplied. Each paper has three 15-mark questions, one per topic, in 90 minutes (the online 2021/22 test ran longer).',
-  'The course title includes vibration, but no past Test 2 question covers it, so it is not taught here.',
+  'No official course outline was supplied. The topics come from four past papers and three sets of lecture notes (rotors, reciprocating masses, flywheels).',
+  'No formula sheet was supplied. Formulas come from the worked schemes and lecture notes; the few standard results added to explain them are labelled “supporting theory”.',
+  'The notes state two learning outcomes, CLO3 and CLO4, but no topic weightings. Each paper has three 15-mark questions, one per topic, in 90 minutes (the online 2021/22 test ran longer).',
+  'The course title includes vibration, but neither the papers nor these notes cover it, so it is not taught here.',
+  'In-line engines are in the lecture notes but in none of the four past papers. They have a lesson and two animations, but are not in the six practice questions or the test simulator.',
 ];

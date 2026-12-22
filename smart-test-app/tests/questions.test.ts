@@ -4,7 +4,8 @@ import { QUESTIONS, getQuestion, totalMarks } from '../src/content/questions';
 import { SEQUENCES } from '../src/content/sequences';
 import { FORMULAS, GOALS, formula } from '../src/content/formulas';
 import { LESSONS, TOPICS } from '../src/content/lessons';
-import { MISSING, PAST } from '../src/content/sources';
+import { METHODS, PLANS } from '../src/content/methods';
+import { MISSING, NOTE_ANSWERS, NOTE_ISSUES, PAST } from '../src/content/sources';
 import { MACROS } from '../src/components/macros';
 import { markPart, markQuestion, problemWith, readNumber, type Answers } from '../src/engine/marking';
 import { evaluate, parse } from '../src/engine/expression';
@@ -89,7 +90,7 @@ describe('content integrity', () => {
       if (typeof o === 'string') { const list = key === 'tex' || key === 'method' || key === 's' ? [o] : [...o.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]); for (const t of list) { seen.push(t); if (/NaN|undefined|Infinity/.test(t)) bad.push(t); try { tex(t); } catch (e) { bad.push(`${t}: ${e}`); } } if (/NaN|undefined/.test(o)) bad.push(o); if ((o.match(/\$/g) ?? []).length % 2) bad.push('odd $: ' + o); }
       else if (Array.isArray(o)) o.forEach((x) => walk(x, key)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) walk(v, k);
     };
-    walk([all, SEQUENCES, FORMULAS, GOALS, LESSONS, TOPICS, PAST, MISSING]);
+    walk([all, SEQUENCES, FORMULAS, GOALS, LESSONS, TOPICS, PAST, MISSING, METHODS, PLANS, NOTE_ISSUES, NOTE_ANSWERS]);
     expect(bad).toEqual([]); expect(seen.length).toBeGreaterThan(500);
   });
 });

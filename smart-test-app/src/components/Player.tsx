@@ -25,7 +25,7 @@ export function Player({ scenes, start = 0, autoPlay = false, onDone }: { scenes
   const step = (d: number) => { setPlay(false); setI((x) => Math.max(0, Math.min(ticks.length - 1, x + d))); };
   return (
     <div data-testid="player" className="overflow-hidden rounded-xl bg-panel">
-      <div className="grid gap-x-8 gap-y-4 p-4 sm:p-6 lg:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-4 p-4 sm:p-6 lg:grid-cols-[1.25fr_1fr]">
         <div className="min-w-0 lg:min-h-[390px]" aria-live="polite">
           <div className="mb-2 flex flex-wrap items-center gap-2"><Tag tone="act">{scene.op}</Tag><span className="text-sm text-soft">Step {cur.s + 1} of {scenes.length}</span></div>
           <h3 className="mb-2 text-xl">{scene.title}</h3>

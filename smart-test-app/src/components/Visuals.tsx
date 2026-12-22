@@ -26,18 +26,20 @@ function VecView({ vectors, chain }: { vectors: VisVec[]; chain?: boolean }) {
   const k = Math.min((W - 170) / Math.max(x1 - x0, 1e-9), (H - 100) / Math.max(y1 - y0, 1e-9), chain ? Infinity : 105 / Math.max(...vectors.map((v) => v.mag)));
   t.ox = W / 2 - ((x0 + x1) / 2) * k; t.oy = H / 2 + ((y0 + y1) / 2) * k;
   const s = useTween(t, from);
+  // Labels sit outside the polygon and are painted after all arrows.
+  let ex = 0, ey = 0; const tips = vectors.map((v) => [ex += v.mag * Math.cos(rad(v.ang)), ey += v.mag * Math.sin(rad(v.ang))]), gx = tips.reduce((q, p) => q + p[0], 0) / tips.length, gy = tips.reduce((q, p) => q + p[1], 0) / tips.length;
   // Magnitudes are already in problem units; k rescales them to pixels.
   return (
     <Frame w={W} h={H} label={`Vector diagram: ${vectors.map((v) => `${v.label} at ${Math.round(((v.ang % 360) + 360) % 360)} degrees`).join(', ')}`}>
       <g stroke="var(--line)" strokeWidth={1.5}><line x1={14} x2={W - 14} y1={s.oy} y2={s.oy} /><line y1={14} y2={H - 14} x1={s.ox} x2={s.ox} /></g>
       <g fontSize={12} opacity={0.75}><text x={W - 12} y={s.oy - 6} textAnchor="end">0°</text><text x={s.ox + 6} y={22}>90°</text><text x={12} y={s.oy - 6}>180°</text><text x={s.ox + 6} y={H - 12}>270°</text></g>
-      {vectors.map((v) => {
+      {(['arrow', 'label'] as const).map((layer) => vectors.map((v, i) => {
         const a = rad(s[v.id + 'a']), L = v.mag * k * s[v.id + 'g'], X = s.ox + s[v.id + 'x'] * k, Y = s.oy - s[v.id + 'y'] * k, X2 = X + L * Math.cos(a), Y2 = Y - L * Math.sin(a), c = ROLE[v.role];
-        const nx = -Math.sin(a), ny = -Math.cos(a);
+        const mx = tips[i][0] - (v.mag * Math.cos(rad(v.ang))) / 2 - gx, my = tips[i][1] - (v.mag * Math.sin(rad(v.ang))) / 2 - gy, out = -Math.sin(a) * mx + Math.cos(a) * my < -1e-9 ? -1 : 1, nx = -Math.sin(a) * out, ny = -Math.cos(a) * out;
         const lx = chain ? (X + X2) / 2 + nx * 13 : X2 + Math.cos(a) * 10, ly = chain ? (Y + Y2) / 2 + ny * 13 + 4 : Y2 - Math.sin(a) * 14 + 4;
         const side = chain ? nx : Math.cos(a);
-        return <g key={v.id}><Arrow x1={X} y1={Y} x2={X2} y2={Y2} c={c} w={v.role === 'ghost' ? 2.5 : 3.5} dash={v.role === 'ghost'} />{v.mag > 1e-9 && <text x={lx} y={ly} fontSize={13} fontWeight={650} style={{ fill: c }} textAnchor={Math.abs(side) < 0.35 ? 'middle' : side > 0 ? 'start' : 'end'}>{v.label}</text>}</g>;
-      })}
+        return layer === 'arrow' ? <Arrow key={v.id} x1={X} y1={Y} x2={X2} y2={Y2} c={c} w={v.role === 'ghost' ? 2.5 : 3.5} dash={v.role === 'ghost'} /> : v.mag > 1e-9 && <text key={v.id} x={lx} y={ly} fontSize={13} fontWeight={650} strokeWidth={5} strokeLinejoin="round" style={{ fill: c, stroke: 'var(--panel)', paintOrder: 'stroke' }} textAnchor={Math.abs(side) < 0.35 ? 'middle' : side > 0 ? 'start' : 'end'}>{v.label}</text>;
+      }))}
       <circle cx={s.ox} cy={s.oy} r={4} fill="var(--ink)" />
     </Frame>
   );
@@ -45,13 +47,14 @@ function VecView({ vectors, chain }: { vectors: VisVec[]; chain?: boolean }) {
 
 /* ---- shaft side view ---- */
 function ShaftView({ planes, from, highlight = [] }: { planes: ShaftPlane[]; from?: string; highlight?: string[] }) {
-  const W = 520, loads = planes.some((p) => p.load), H = 250;
+  const W = 520, loads = planes.some((p) => p.load), dims = planes.filter((p) => p.id !== from && (highlight.includes(p.id) || (p.kind === 'bearing' && planes.find((q) => q.id === from)?.kind === 'bearing'))), H = Math.max(250, from && !loads ? 200 + dims.length * 17 : 0);
   const lo = Math.min(...planes.map((p) => p.x)), hi = Math.max(...planes.map((p) => p.x)), X = (x: number) => 44 + ((x - lo) / (hi - lo)) * (W - 88), y = 118;
   const ref = planes.find((p) => p.id === from);
   return (
     <Frame w={W} h={H} label={`Shaft with planes ${planes.map((p) => `${p.id} at ${num(p.x - lo)} m`).join(', ')}`}>
       <rect x={16} y={y - 5} width={W - 32} height={10} rx={3} fill="var(--soft)" opacity={0.55} />
       {planes.map((p) => {
+        if (p.kind === 'ref') return <g key={p.id}><line x1={X(p.x)} x2={X(p.x)} y1={34} y2={y + 60} stroke="var(--cv)" strokeWidth={2} strokeDasharray="8 4 2 4" /><text x={X(p.x)} y={26} textAnchor="middle" fontSize={12.5} fontWeight={650} style={{ fill: 'var(--cv)' }}>middle plane</text></g>;
         const on = highlight.includes(p.id), c = on ? 'var(--kn)' : 'var(--soft)', x = X(p.x);
         return <g key={p.id} style={{ transition: 'opacity .4s' }} opacity={highlight.length && !on && p.kind !== 'bearing' ? 0.55 : 1}>
           {p.kind === 'bearing' ? <g stroke={on ? 'var(--un)' : 'var(--ink)'} strokeWidth={2} fill="var(--raise)">{[y - 22, y + 8].map((yy) => <g key={yy}><rect x={x - 8} y={yy} width={16} height={14} /><path d={`M${x - 8} ${yy}l16 14m0-14l-16 14`} /></g>)}</g>
@@ -61,15 +64,15 @@ function ShaftView({ planes, from, highlight = [] }: { planes: ShaftPlane[]; fro
           {p.load && <g><Arrow x1={x} y1={y + 54} x2={x} y2={y + 88} c="var(--kn)" /><text x={x} y={y + 104} textAnchor="middle" fontSize={12.5}>{num(p.load)}g N</text></g>}
         </g>;
       })}
-      {ref && !loads && planes.filter((p) => p.id !== from && (highlight.includes(p.id) || p.kind === 'bearing')).map((p, i) => { const yy = y + 64 + i * 17, a = X(ref.x), b = X(p.x); return <g key={p.id}><line x1={a} x2={b} y1={yy} y2={yy} stroke="var(--cv)" strokeWidth={1.5} /><path d={`M${b} ${yy - 4}v8M${a} ${yy - 4}v8`} stroke="var(--cv)" strokeWidth={1.5} /><text x={(a + b) / 2} y={yy - 3} fontSize={12} textAnchor="middle" style={{ fill: 'var(--cv)' }} paintOrder="stroke" stroke="var(--panel)" strokeWidth={4}>{num(Math.abs(p.x - ref.x))} m</text></g>; })}
-      {!ref && !loads && planes.slice(1).map((p, i) => <text key={p.id} x={(X(p.x) + X(planes[i].x)) / 2} y={y + 74} fontSize={12} textAnchor="middle" opacity={0.85}>{num(p.x - planes[i].x)} m</text>)}
+      {ref && !loads && dims.map((p, i) => { const yy = y + 64 + i * 17, a = X(ref.x), b = X(p.x); return <g key={p.id}><line x1={a} x2={b} y1={yy} y2={yy} stroke="var(--cv)" strokeWidth={1.5} /><path d={`M${b} ${yy - 4}v8M${a} ${yy - 4}v8`} stroke="var(--cv)" strokeWidth={1.5} /><text x={(a + b) / 2} y={yy - 3} fontSize={12} textAnchor="middle" style={{ fill: 'var(--cv)' }} paintOrder="stroke" stroke="var(--panel)" strokeWidth={4}>{num(ref.kind === 'ref' ? p.x - ref.x : Math.abs(p.x - ref.x))} m</text></g>; })}
+      {!ref && !loads && planes.filter((p) => p.kind !== 'ref').slice(1).map((p, i) => <text key={p.id} x={(X(p.x) + X(planes[i].x)) / 2} y={y + 74} fontSize={12} textAnchor="middle" opacity={0.85}>{num(p.x - planes[i].x)} m</text>)}
     </Frame>
   );
 }
 
 /* ---- torque diagram ---- */
-function TorqueView({ segs, type, mean, shade, energy }: { segs: Seg[]; type: 1 | 2; mean?: boolean; shade?: 'work' | 'lobes'; energy?: boolean }) {
-  const a = analyseTorque(segs, type), W = 540, H = 270, L = 54, R = 64, id = useId();
+function TorqueView({ segs, type, mean, shade, energy, axis = 't' }: { axis?: 't' | 'pi'; segs: Seg[]; type: 1 | 2; mean?: boolean; shade?: 'work' | 'lobes'; energy?: boolean }) {
+  const a = analyseTorque(segs, type), W = 540, H = 270, L = 54, R = 72, id = useId();
   const vals = [0, a.mean, ...segs.flatMap((s) => [s.T0, s.T1])], hi = Math.max(...vals), lo = Math.min(...vals);
   const X = (t: number) => L + (t / a.T) * (W - L - R), Y = (T: number) => 22 + ((hi - T) / (hi - lo)) * (H - 74);
   const s = useTween({ m: mean ? 1 : 0, sh: shade ? 1 : 0, e: energy ? 1 : 0 }, { m: 0, sh: 0, e: 0 });
@@ -86,16 +89,16 @@ function TorqueView({ segs, type, mean, shade, energy }: { segs: Seg[]; type: 1 
   const E0 = H + 18, EH = 112, eY = (e: number) => E0 + 32 + ((a.max - e) / (a.max - a.min || 1)) * (EH - 52);
   const curve: string[] = []; if (energy) { let e = 0; const n = 200, dt = a.T / n; for (let i = 0; i <= n; i++) { curve.push(`${X(i * dt)},${eY(e)}`); const mid = (i + 0.5) * dt, k = segs.findIndex((g, j) => mid <= starts[j] + g.dt + 1e-9); if (k >= 0) e += (type === 1 ? 1 : -1) * (at(k, mid) - a.mean) * dt; } }
   return (
-    <Frame w={W} h={energy ? H + EH + 34 : H} label={`Torque against time. Cycle ${num(a.T)} s${mean ? `, mean torque ${num(a.mean)} N m` : ''}`}>
+    <Frame w={W} h={energy ? H + EH + 34 : H} label={`Torque against time. Cycle ${num(a.T)} ${axis === 'pi' ? 'pi rad' : 's'}${mean ? `, mean torque ${num(a.mean)} N m` : ''}`}>
       <defs><pattern id={id} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--kn)" opacity=".14" /><line y2="7" stroke="var(--kn)" strokeWidth="2.4" opacity=".55" /></pattern></defs>
       {shade === 'work' && <polygon points={under(0, a.T, 0)} fill={`url(#${id})`} opacity={s.sh} />}
       {shade === 'lobes' && a.lobes.map((l, i) => { const m = (l.t0 + l.t1) / 2, k = Math.max(0, segs.findIndex((g, j) => m <= starts[j] + g.dt)); return <g key={i} opacity={s.sh}><polygon points={under(l.t0, l.t1, a.mean)} fill={l.sign > 0 ? 'var(--an)' : 'var(--un)'} opacity={0.32} /><text x={X(m)} y={(Y(at(k, m)) + Y(a.mean)) / 2 + 5} textAnchor="middle" fontSize={14} fontWeight={700} style={{ fill: l.sign > 0 ? 'var(--an)' : 'var(--un)' }}>{l.sign > 0 ? '+' : '−'}{String.fromCharCode(97 + i)}</text></g>; })}
       <line x1={L} x2={L} y1={10} y2={H - 44} stroke="var(--ink)" strokeWidth={1.5} /><line x1={L} x2={W - 22} y1={Y(0)} y2={Y(0)} stroke="var(--ink)" strokeWidth={1.5} />
-      <text x={L + 6} y={16} fontSize={12.5}>T (N·m)</text><text x={W - 20} y={Y(0) - 7} fontSize={12.5} textAnchor="end">t (s)</text>
+      <text x={L + 6} y={16} fontSize={12.5}>T (N·m)</text><text x={W - 20} y={Y(0) - 7} fontSize={12.5} textAnchor="end">{axis === 'pi' ? 'θ' : 't (s)'}</text>
       {ticks.map((v) => <text key={v} x={L - 7} y={Y(v) + 4} fontSize={12} textAnchor="end">{num(v)}</text>)}
       <polyline points={pts.map(([p, q]) => `${X(p)},${Y(q)}`).join(' ')} fill="none" stroke="var(--act)" strokeWidth={3} strokeLinejoin="round" />
-      {segs.map((g, i) => <g key={i}><line x1={X(starts[i])} x2={X(starts[i])} y1={Y(hi)} y2={H - 26} stroke="var(--line)" strokeDasharray="4 4" /><text x={X(starts[i] + g.dt / 2)} y={H - 26} fontSize={12} textAnchor="middle">{num(g.dt)}</text></g>)}
-      {mean && <g opacity={s.m}><line x1={L} x2={L + (W - L - R) * s.m} y1={Y(a.mean)} y2={Y(a.mean)} stroke="var(--un)" strokeWidth={2.5} strokeDasharray="9 5" /><text x={W - R + 4} y={Y(a.mean) + 4} fontSize={12.5} fontWeight={700} style={{ fill: 'var(--un)' }}>mean {num(a.mean, 3)}</text></g>}
+      {segs.map((g, i) => <g key={i}><line x1={X(starts[i])} x2={X(starts[i])} y1={Y(hi)} y2={H - 26} stroke="var(--line)" strokeDasharray="4 4" /><text x={X(starts[i] + g.dt / 2)} y={H - 26} fontSize={12} textAnchor="middle">{axis === 'pi' ? `${g.dt === 1 ? '' : num(g.dt)}π` : num(g.dt)}</text></g>)}
+      {mean && <g opacity={s.m}><line x1={L} x2={L + (W - L - R) * s.m} y1={Y(a.mean)} y2={Y(a.mean)} stroke="var(--un)" strokeWidth={2.5} strokeDasharray="9 5" /><text x={W - R + 4} y={Y(a.mean) + 4} fontSize={12.5} fontWeight={700} style={{ fill: 'var(--un)' }}>mean {num(a.mean)}</text></g>}
       {(shade === 'lobes' || energy) && a.energy.map((p) => <text key={p.name} x={X(p.t) + (p.t === 0 ? 9 : p.t === a.T ? -9 : 0)} y={Y(a.mean) - 6} fontSize={12} fontWeight={700} textAnchor="middle" paintOrder="stroke" stroke="var(--panel)" strokeWidth={3}>{p.name}</text>)}
       {energy && <g opacity={s.e}><text x={L} y={E0 - 2} fontSize={12.5} fontWeight={650}>Energy stored in the flywheel</text><line x1={L} x2={W - R} y1={eY(0)} y2={eY(0)} stroke="var(--line)" /><text x={L - 7} y={eY(0) + 4} textAnchor="end" fontSize={12}>U</text>
         <polyline points={curve.join(' ')} fill="none" stroke="var(--cv)" strokeWidth={2.5} />

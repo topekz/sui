@@ -1,7 +1,8 @@
-/** Ten animated walkthroughs, one per lesson, each built on a past-paper question. */
+/** One main animated walkthrough per lesson. Extra ones from the lecture notes are in noteExamples.ts. */
 import { mag, omega, staticReactions, ang } from '../engine/mechanics';
 import { num } from '../engine/format';
 import { flyScenes, radialScenes, shaftScenes, solveFly, solveRadial, solveShaft, solveV, vScenes, type FlyProblem, type RadialProblem, type ShaftProblem, type VProblem } from './solvers';
+import { INLINE_MAIN, NOTE_SEQUENCES } from './noteExamples';
 import type { Sequence, ShaftPlane } from './types';
 
 export const P2021Q1: ShaftProblem = {
@@ -30,7 +31,7 @@ export const P22232Q1: ShaftProblem = {
 const sL = solveShaft(P22232Q1), st = staticReactions([{ x: 0.2, kg: 5 }, { x: 0.45, kg: 30 }, { x: 0.7, kg: 5 }], 0, 0.9);
 const seg3 = P2021Q3segs;
 
-export const SEQUENCES: Sequence[] = [
+const MAIN: Sequence[] = [
   {
     id: 'seq-r1', title: 'One eccentric rotor: F = mrω²', lesson: 'r1', formulas: ['omega', 'centrifugal', 'eccentric'], source: '2022/23 Sem 2, Q1 data (rotor A)',
     problem: 'Rotor A has a mass of 5 kg. Its centre of mass is found 1.5 cm from the shaft axis, at 180°. The shaft turns at 1200 rpm. What rotating force does this rotor alone produce?',
@@ -87,4 +88,6 @@ export const SEQUENCES: Sequence[] = [
   { id: 'seq-f2', title: 'Energy fluctuation to flywheel inertia', lesson: 'f2', formulas: ['mean-torque', 'power', 'energy-fluct', 'inertia', 'omega'], source: '2021/22 Sem 1, Q3', problem: 'A source turning at 600 rpm produces −20 N·m for 1 s, a ramp from 0 to 120 N·m over 2 s, 40 N·m for 2 s and 180 N·m for 1 s, repeating. Speed fluctuation is limited to 10%. Find the mean torque, the flywheel inertia and, for density 8500 kg/m³ and r = 4t, its radius.', scenes: flyScenes(P2122Q3), answer: `$T_{mean} = 60$ N·m (power ${num(sF.P)} W), $\\beta E = ${num(sF.bE)}$ J, $I = ${num(sF.I)}$ kg·m², $r = ${num(sF.r)}$ m.` },
   { id: 'seq-f3', title: 'Punching press: from production rate to disc size', lesson: 'f3', formulas: ['rate', 'mean-torque', 'energy-fluct', 'inertia', 'machine-inertia', 'disc'], source: '2022/23 Sem 1, Q3(i)–(ii)', problem: 'A press at 500 rpm punches 5538 holes per hour. It needs 60 N·m for $t$ s, a ramp from 60 to 120 N·m over 0.2 s, 25 N·m for 0.1 s and −15 N·m for 0.2 s. The moving parts already have 1.52 kg·m². With $\\alpha = 0.05$, density 8200 kg/m³ and $r/t = 4$, find the flywheel inertia and size.', scenes: flyScenes(P22231Q3), answer: `$I_{flywheel} = ${num(sG.If)}$ kg·m², $r = ${num(sG.r)}$ m, $t = ${num(sG.t)}$ m.` },
 ];
+MAIN.splice(MAIN.findIndex((s) => s.id === 'seq-e1') + 1, 0, INLINE_MAIN);
+export const SEQUENCES: Sequence[] = [...MAIN, ...NOTE_SEQUENCES];
 export const sequence = (id: string) => SEQUENCES.find((s) => s.id === id)!;
