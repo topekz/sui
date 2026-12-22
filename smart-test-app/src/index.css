@@ -25,9 +25,15 @@ input[type='range'] { accent-color:var(--act); width:100%; height:32px; }
 .katex { font-size:1.08em; } .katex-display { margin:.35em 0; } .scroll .katex-display { text-align:left; }
 .scroll .katex-display > .katex { text-align:left; white-space:nowrap; }
 .line-in { animation: line-in .45s ease-out both; } @keyframes line-in { from { opacity:0; transform:translateY(8px); } }
-.page-in { animation: page-in .25s ease-out both; } @keyframes page-in { from { opacity:0; } }
+.page-in { animation: page-in .25s ease-out; } @keyframes page-in { from { opacity:0; } }
 .spin { animation: spin var(--dur,3s) linear infinite; transform-box:view-box; transform-origin:var(--cx) var(--cy); } @keyframes spin { to { transform:rotate(-360deg); } }
 .draw { stroke-dasharray:1; animation: draw 1.3s ease-out both; } @keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 .flow { animation: flow 1.2s linear infinite; } @keyframes flow { to { stroke-dashoffset:-16; } }
 svg text { font-family:var(--font-sans); fill:currentColor; }
 @media (prefers-reduced-motion: reduce) { .spin,.line-in,.page-in,.draw,.flow { animation:none; } * { transition:none !important; } }
+
+/* Full-screen animation: larger on big screens, controls always in reach. */
+.player-big > * { width:100%; max-width:1180px; margin-inline:auto; flex:none; }
+.player-big > .player-body { flex:1 0 auto; align-content:center; }
+@media (min-width:640px) { .player-big > :last-child { position:sticky; bottom:0; background:var(--panel); } }
+@media (min-width:1280px) { .player-big { zoom:1.25; } }

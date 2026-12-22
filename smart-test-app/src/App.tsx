@@ -10,6 +10,7 @@ import { AnswerKey, Practice } from './pages/Practice';
 import { Exam, finishExam } from './pages/Exam';
 import { Results } from './pages/Results';
 import { Progress } from './pages/Progress';
+import { canFullscreen, useAppFullscreen } from './components/fullscreen';
 import { SUBJECTS, subjectOfQuestion } from './content/subjects';
 import { LESSONS, subjectOf } from './content/lessons';
 import { SEQUENCES } from './content/sequences';
@@ -27,6 +28,7 @@ function routeSubject(page: string, arg: string): SubjectId | null {
   return page === 'practice' && QUESTIONS.some((q) => q.id === arg) ? subjectOfQuestion(arg) : null;
 }
 export default function App() {
+  const [full, toggleFull] = useAppFullscreen();
   const s = useStore(), { page, arg } = useRoute(), [open, setOpen] = useState(false), main = useRef<HTMLElement>(null), firstRender = useRef(true);
   useEffect(() => { document.documentElement.dataset.mode = s.dark ? 'dark' : 'light'; }, [s.dark]);
   useEffect(() => { setOpen(false); scrollTo(0, 0); if (firstRender.current) firstRender.current = false; else main.current?.focus({ preventScroll: true }); }, [page, arg]);
@@ -50,6 +52,7 @@ export default function App() {
             <div role="group" aria-label="Subject" className="mb-4 rounded-lg bg-white/10 p-1">{SUBJECTS.map((x) => <button key={x.id} aria-pressed={sid === x.id} onClick={() => pick(x.id)} className={`block min-h-10 w-full rounded-md px-2.5 text-left font-medium ${sid === x.id ? 'bg-white text-[#0b1d3a]' : 'text-white hover:bg-white/10'}`}>{x.short}</button>)}</div>
             {NAV.map(([h, t]) => <a key={h} href={`#${h}`} aria-current={active === h ? 'page' : undefined} onClick={() => setOpen(false)} className={`mb-0.5 flex min-h-11 items-center justify-between rounded-lg px-3 font-medium no-underline ${active === h ? 'bg-white text-[#0b1d3a]' : 'text-white hover:bg-white/10'}`}>{t}{h === 'exam' && s.live && <span className="rounded-full bg-[#ffb27d] px-2 text-sm font-bold text-[#0b1d3a]">running</span>}</a>)}
             <button className="mt-4 min-h-11 w-full rounded-lg border border-white/40 px-3 text-left font-medium hover:bg-white/10" onClick={() => set({ dark: !s.dark })}>{s.dark ? 'Switch to light mode' : 'Switch to dark mode'}</button>
+            {canFullscreen() && <button className="mt-2 min-h-11 w-full rounded-lg border border-white/40 px-3 text-left font-medium hover:bg-white/10" onClick={() => { toggleFull(); setOpen(false); }}>{full ? 'Exit full screen' : 'Use full screen'}</button>}
           </nav>
         </div>
       </aside>

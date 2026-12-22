@@ -6,7 +6,7 @@
 |---|---|
 | Type check and build | Pass |
 | `npm test` | 80 of 80 pass |
-| `npm run test:e2e` | 1545 checks pass, 0 fail |
+| `npm run test:e2e` | 1557 checks pass, 0 fail |
 
 The unit tests compare the worked examples with the printed values, or check them another way: solutions are substituted back into their differential equations, vibration answers are compared with a time-step simulation, and thermodynamic cycles must balance their energy.
 
@@ -14,6 +14,7 @@ The browser checks open every page at 360, 768 and 1280 px wide, step through al
 
 ## Known limits
 
+- Full screen depends on the browser. Where it is blocked, as on iPhones, an animation fills the browser window and the whole-app button is hidden.
 - The topics of the current Test 2 are not confirmed. The default test (balancing, flywheel, vibration) is a guess; "Past-paper format" follows the supplied papers.
 - Forced vibration, isolation and two degrees of freedom are not covered, because no notes were supplied.
 - One past examination question, 2019/20-2 Q4(B), is not solved. It needs an assumption the question does not state.

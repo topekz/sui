@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Scene } from '../content/types';
 import { Rich, Segmented, Tag, Tex } from './ui';
 import { VisualView } from './Visuals';
+import { useBigView } from './fullscreen';
 
 /** Step-by-step player. One tick = one line of working. */
 export function Player({ scenes, start = 0, autoPlay = false, onDone }: { scenes: Scene[]; start?: number; autoPlay?: boolean; onDone?: () => void }) {
@@ -23,9 +24,15 @@ export function Player({ scenes, start = 0, autoPlay = false, onDone }: { scenes
   }, [play, i, speed, last]);
   useEffect(() => { if (last) onDone?.(); }, [last]);
   const step = (d: number) => { setPlay(false); setI((x) => Math.max(0, Math.min(ticks.length - 1, x + d))); };
+  const box = useRef<HTMLDivElement>(null), [big, toggleBig] = useBigView(box);
+  useEffect(() => {
+    if (!big) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
+    document.addEventListener('keydown', key); return () => document.removeEventListener('keydown', key);
+  }, [big, ticks]);
   return (
-    <div data-testid="player" className="overflow-hidden rounded-xl bg-panel">
-      <div className="grid gap-x-8 gap-y-4 p-4 sm:p-6 lg:grid-cols-[1.25fr_1fr]">
+    <div ref={box} data-testid="player" role={big ? 'dialog' : undefined} aria-modal={big || undefined} aria-label={big ? 'Animation, full screen' : undefined} className={big ? 'player-big fixed inset-0 z-50 flex flex-col overflow-y-auto bg-panel' : 'overflow-hidden rounded-xl bg-panel'}>
+      <div className="player-body grid gap-x-8 gap-y-4 p-4 sm:p-6 lg:grid-cols-[1.25fr_1fr]">
         <div className="min-w-0 lg:min-h-[390px]" aria-live="polite">
           <div className="mb-2 flex flex-wrap items-center gap-2"><Tag tone="act">{scene.op}</Tag><span className="text-sm text-soft">Step {cur.s + 1} of {scenes.length}</span></div>
           <h3 className="mb-2 text-xl">{scene.title}</h3>
@@ -42,6 +49,7 @@ export function Player({ scenes, start = 0, autoPlay = false, onDone }: { scenes
         <button className="btn" onClick={() => step(-1)} disabled={i === 0}>Previous step</button>
         <button className="btn" onClick={() => step(1)} disabled={last}>Next step</button>
         <button className="btn" onClick={() => { setI(0); setPlay(true); }}>Replay</button>
+        <button className="btn" aria-pressed={big} onClick={toggleBig}>{big ? 'Exit full screen' : 'Full screen'}</button>
         <Segmented label="Animation speed" value={speed} onChange={setSpeed} options={[{ v: '0.5', t: '0.5×' }, { v: '1', t: '1×' }, { v: '1.5', t: '1.5×' }, { v: '2', t: '2×' }]} />
         <p className="ml-auto flex flex-wrap gap-x-4 text-sm font-semibold"><span className="text-kn">known</span><span className="text-un">unknown</span><span className="text-cv">conversion</span><span className="text-an">result</span></p>
       </div>

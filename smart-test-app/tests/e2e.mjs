@@ -53,6 +53,16 @@ const at = (await label()) + (await lines()); await p.waitForTimeout(3500); ok((
 await btn(p, 'Replay').click(); ok((await label()) === 'Step 1 of 5', 'replay restarts');
 await btn(p, 'Pause').click(); await pl.locator('[aria-label^="Step 5:"]').click(); for (let i = 0; i < 4; i++) if (await btn(p, 'Next step').isEnabled()) await btn(p, 'Next step').click();
 ok(await btn(p, 'Next step').isDisabled(), 'next disabled at end'); ok(!!(await store(p)).watched['seq-r1'], 'watched recorded');
+// full screen: real, blocked by the browser, and the whole app
+const isFull = () => p.evaluate(() => !!document.fullscreenElement), covers = () => pl.evaluate((e) => { const r = e.getBoundingClientRect(); return r.left <= 0 && r.top <= 0 && r.right >= innerWidth - 1 && r.bottom >= innerHeight - 1 && e.contains(document.elementFromPoint(20, 200)); });
+await go(p, 'tutor-w3'); await p.waitForTimeout(400); await btn(pl, 'Full screen').click(); await p.waitForTimeout(400); ok(await isFull() && await covers(), 'player full screen');
+const l0 = (await label()) + (await lines()); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100); ok((await label()) + (await lines()) !== l0, 'arrow keys step'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(100); ok((await label()) + (await lines()) === l0, 'arrow keys step back');
+await p.waitForTimeout(500); await p.screenshot({ path: shots + 'fullscreen.png' }); await btn(pl, 'Exit full screen').click(); await p.waitForTimeout(400); ok(!(await isFull()) && !(await covers()), 'player leaves full screen');
+await btn(pl, 'Full screen').click(); await p.waitForTimeout(300); await p.evaluate(() => document.exitFullscreen()); await p.waitForTimeout(300); ok(await btn(pl, 'Full screen').isVisible() && (await p.evaluate(() => document.body.style.overflow)) === '', 'browser exit is noticed');
+await btn(p, 'Use full screen').click(); await p.waitForTimeout(300); ok(await isFull() && await btn(p, 'Exit full screen').isVisible(), 'app full screen'); await go(p, 'dashboard'); ok(await isFull(), 'app stays full screen between pages'); await btn(p, 'Exit full screen').click(); await p.waitForTimeout(300); ok(!(await isFull()), 'app leaves full screen');
+await p.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('blocked')); }); await go(p, 'tutor-w3'); await p.waitForTimeout(400); await btn(pl, 'Full screen').click(); await p.waitForTimeout(300); ok(!(await isFull()) && await covers(), 'fills the window when blocked');
+for (let i = 0; i < 25; i++) await p.keyboard.press('Tab'); ok(await pl.evaluate((e) => e.contains(document.activeElement)), 'focus stays inside'); await p.keyboard.press('Escape'); await p.waitForTimeout(100); ok(!(await covers()), 'Escape closes');
+const ph = await open(360, 740), pp = ph.getByTestId('player'); await go(ph, 'tutor-w3'); await btn(pp, 'Full screen').click(); await ph.waitForTimeout(700); ok((await pp.evaluate((e) => e.scrollWidth - e.clientWidth)) <= 0, 'phone full screen has no sideways scroll'); await ph.screenshot({ path: shots + 'fullscreen-phone.png' });
 
 ok(!p.errs.length, 'errors: ' + p.errs.slice(0, 3));
 }
