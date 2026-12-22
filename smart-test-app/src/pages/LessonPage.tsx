@@ -12,10 +12,12 @@ import { set, useStore } from '../store/store';
 import type { Check, LessonId } from '../content/types';
 
 export function QuickCheck({ c, id }: { c: Check; id: string }) {
-  const [pick, setPick] = useState<number | null>(null), s = useStore();
+  const [pick, setPick] = useState<number | null>(null), [show, setShow] = useState(false), s = useStore();
   return <div className="rounded-xl border-[1.5px] border-line p-4"><p className="mb-3 font-semibold"><Rich t={c.q} />{s.checks[id] && pick === null && <span className="ml-2 text-sm text-an">answered correctly before</span>}</p>
     <div className="grid gap-2 sm:grid-cols-2">{c.options.map((o, i) => <button key={i} aria-pressed={pick === i} onClick={() => { setPick(i); if (i === c.answer) set((z) => ({ checks: { ...z.checks, [id]: true } })); }} className={`btn !justify-start text-left ${pick === i ? (i === c.answer ? '!border-an text-an' : '!border-bad text-bad') : ''}`}><span><Rich t={o} /></span></button>)}</div>
-    <div aria-live="polite">{pick !== null && <p className="line-in mt-3"><strong>{pick === c.answer ? 'Yes. ' : 'Not quite. '}</strong>{pick === c.answer ? <Rich t={c.why} /> : 'Look again at the explanation above, then choose another answer.'}</p>}</div></div>;
+    <div aria-live="polite">{pick !== null && <p className="line-in mt-3"><strong>{pick === c.answer ? 'Yes. ' : 'Not quite. '}</strong>{pick === c.answer ? <Rich t={c.why} /> : 'Look again at the explanation above, then choose another answer.'}</p>}
+      {show && <p className="line-in mt-3 rounded-lg bg-panel p-3"><strong className="text-an">Answer: <Rich t={c.options[c.answer]} />.</strong> <Rich t={c.why} /></p>}</div>
+    <button className="btn mt-3 !min-h-10 text-sm" aria-expanded={show} onClick={() => setShow(!show)}>{show ? 'Hide answer' : 'Show answer'}</button></div>;
 }
 
 export function LessonPage({ id }: { id: string }) {

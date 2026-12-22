@@ -9,6 +9,7 @@ import { MISSING, NOTE_ANSWERS, NOTE_ISSUES, PAST, SOURCES } from '../src/conten
 import { SUBJECTS, questionIds } from '../src/content/subjects';
 import { MACROS } from '../src/components/macros';
 import { markPart, markQuestion, problemWith, readNumber, type Answers } from '../src/engine/marking';
+import { answerOf } from '../src/engine/answer';
 import { evaluate, parse } from '../src/engine/expression';
 import type { Part, Question } from '../src/content/types';
 import { num } from '../src/engine/format';
@@ -21,6 +22,7 @@ describe('practice questions', () => {
   it('every set has exactly six, 60 marks, with three 15-mark exam questions', () => { const sets = SUBJECTS.flatMap((x) => x.sets); expect(sets).toHaveLength(4); for (const t of sets) expect(t.qs.map((q) => totalMarks(getQuestion(q))), t.id).toEqual([4, 5, 6, 15, 15, 15]); expect(sets.flatMap((t) => t.qs).sort()).toEqual(QUESTIONS.map((d) => d.id).sort()); });
   it('exam modes name real questions of their subject', () => { for (const x of SUBJECTS) for (const m of x.modes) { for (const q of m.qs) expect(questionIds(x.id)).toContain(q); const said = m.text.match(/(\d+) marks/); if (said && !m.text.includes('Three 15-mark')) expect(m.qs.reduce((n, q) => n + totalMarks(getQuestion(q)), 0), m.id).toBe(Number(said[1])); } });
   it('the printed answer of every variant earns full marks', () => { for (const q of all) { const a: Answers = {}; q.parts.forEach((p) => (a[p.id] = right(p))); const r = markQuestion(q, a); expect(r.got, `${q.id} ${JSON.stringify(r.parts.filter((x) => x.status !== 'correct'))}`).toBe(totalMarks(q)); } });
+  it('every part has an answer and working to show', () => { for (const q of all) for (const p of q.parts) { expect(answerOf(p).trim(), q.id + p.id).not.toBe(''); expect(answerOf(p)).not.toMatch(/\([a-z]\)\^/); expect((p.methodNote + p.method.join('')).trim(), q.id + p.id).not.toBe(''); } });
   it('no trap is accepted, and each is diagnosed', () => {
     for (const q of all) for (const p of q.parts) {
       if (p.kind === 'numeric') for (const t of p.traps) {
@@ -96,7 +98,7 @@ describe('content integrity', () => {
       if (typeof o === 'string') { const list = key === 'tex' || key === 'method' || key === 's' ? [o] : [...o.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]); for (const t of list) { seen.push(t); if (/NaN|undefined|Infinity/.test(t)) bad.push(t); try { tex(t); } catch (e) { bad.push(`${t}: ${e}`); } } if (/NaN|undefined/.test(o)) bad.push(o); if ((o.match(/\$/g) ?? []).length % 2) bad.push('odd $: ' + o); }
       else if (Array.isArray(o)) o.forEach((x) => walk(x, key)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) walk(v, k);
     };
-    walk([all, SEQUENCES, FORMULAS, GOALS, LESSONS, TOPICS, SOURCES, SUBJECTS, PAST, MISSING, METHODS, PLANS, NOTE_ISSUES, NOTE_ANSWERS]);
+    walk([all.flatMap((q) => q.parts.map(answerOf)), all, SEQUENCES, FORMULAS, GOALS, LESSONS, TOPICS, SOURCES, SUBJECTS, PAST, MISSING, METHODS, PLANS, NOTE_ISSUES, NOTE_ANSWERS]);
     expect(bad).toEqual([]); expect(seen.length).toBeGreaterThan(500);
   });
 });

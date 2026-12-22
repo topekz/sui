@@ -2,16 +2,16 @@ import { useSyncExternalStore } from 'react';
 import type { Answers, PartResult } from '../engine/marking';
 import type { LessonId, SubjectId } from '../content/types';
 
-export interface Attempt { q: string; v: number; at: number; got: number; total: number; answers: Answers; parts: PartResult[] }
+export interface Attempt { q: string; v: number; at: number; got: number; total: number; answers: Answers; parts: PartResult[]; /** parts whose answer was opened before submitting; they do not count as practice */ helped?: string[] }
 export interface ExamItem { q: string; v: number }
 export interface LiveExam { id: string; mode: string; startedAt: number; endsAt: number; minutes: number; items: ExamItem[]; answers: Record<string, Answers>; flags: string[]; at: number }
 export interface ExamReport { id: string; mode: string; startedAt: number; usedSec: number; minutes: number; items: (ExamItem & { answers: Answers; parts: PartResult[] })[] }
 export interface State {
   subject: SubjectId; dark: boolean; level: 'beginner' | 'engineering'; read: Partial<Record<LessonId, number>>; checks: Record<string, boolean>; watched: Record<string, number>;
-  variant: Record<string, number>; drafts: Record<string, Answers>; practice: Attempt[]; live: LiveExam | null; exams: ExamReport[];
+  variant: Record<string, number>; drafts: Record<string, Answers>; /** question:variant → parts whose answer was opened */ shown: Record<string, string[]>; practice: Attempt[]; live: LiveExam | null; exams: ExamReport[];
 }
 const KEY = 'smart-test:semm2223-t2:v1';
-const blank: State = { subject: 'mech', dark: false, level: 'beginner', read: {}, checks: {}, watched: {}, variant: {}, drafts: {}, practice: [], live: null, exams: [] };
+const blank: State = { subject: 'mech', dark: false, level: 'beginner', read: {}, checks: {}, watched: {}, variant: {}, drafts: {}, shown: {}, practice: [], live: null, exams: [] };
 function load(): State {
   const dark = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s && typeof s === 'object' ? { ...blank, dark, ...s } : { ...blank, dark }; } catch { return { ...blank, dark }; }

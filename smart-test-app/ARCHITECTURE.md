@@ -18,6 +18,7 @@ React, TypeScript, Vite and Tailwind. No server, no account, no network request 
 - **Answers are calculated.** Question data goes through `engine/mechanics.ts`, which also feeds the solution and the animation, so they cannot disagree. Tests re-derive answers separately.
 - **Wrong answers are matched to known mistakes.** Each numeric part lists "traps": the value a common mistake produces and the reason. An unmatched answer gets the correct method without a guess at the cause.
 - **Numeric marking uses a tolerance and converts units.** A right number with the wrong unit earns half marks.
+- **Show answer** is on every practice part, quick check and answer-key entry, but not in a running test. Parts opened before submitting are stored on the attempt as `helped` and left out of the statistics.
 - **Expressions** are checked by evaluating them at sample values with a small parser, never `eval`.
 - **Short text** is checked by keywords. It cannot judge reasoning.
 - **Progress** is in `localStorage` under `smart-test:semm2223-t2:v1`. It stays in one browser and is not backed up.

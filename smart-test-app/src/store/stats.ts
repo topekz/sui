@@ -8,7 +8,7 @@ export interface LessonStat { id: LessonId; read: boolean; practised: boolean; g
 export const PASS = 0.7;
 /** Recent evidence per lesson: the latest 6 marked parts from practice and exams together. */
 export function lessonStats(s: State): Record<LessonId, LessonStat> {
-  const ev: { at: number; p: PartResult }[] = [...s.practice.flatMap((a) => a.parts.map((p) => ({ at: a.at, p }))), ...s.exams.flatMap((e) => e.items.flatMap((i) => i.parts.map((p) => ({ at: e.startedAt + e.usedSec * 1000, p }))))].sort((a, b) => b.at - a.at);
+  const ev: { at: number; p: PartResult }[] = [...s.practice.flatMap((a) => a.parts.filter((p) => !a.helped?.includes(p.id)).map((p) => ({ at: a.at, p }))), ...s.exams.flatMap((e) => e.items.flatMap((i) => i.parts.map((p) => ({ at: e.startedAt + e.usedSec * 1000, p }))))].sort((a, b) => b.at - a.at);
   return Object.fromEntries(LESSONS.map((l) => {
     const mine = ev.filter((x) => x.p.lesson === l.id).slice(0, 6), got = mine.reduce((a, x) => a + x.p.got, 0), total = mine.reduce((a, x) => a + x.p.marks, 0);
     const checked = l.checks.every((_, i) => s.checks[`${l.id}:${i}`]);

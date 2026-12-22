@@ -21,7 +21,7 @@ Pick your subject at the top of the menu. On a phone, press Menu first.
 
 1. **Syllabus explorer:** pick a lesson. Beginner mode is plain language, Engineering mode is exam language.
 2. **Animated tutor:** watch a question solved one step at a time.
-3. **Practice questions:** try before opening the solution. A wrong answer shows the step to look at.
+3. **Practice questions:** try first, then press **Show answer** on any part. A wrong answer shows the step to look at. Parts you opened before submitting do not count in your progress.
 4. **Test simulator:** sit a timed test, then follow the revision order in the report.
 
 ## Full screen

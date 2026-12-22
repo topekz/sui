@@ -5,8 +5,8 @@
 | Check | Result |
 |---|---|
 | Type check and build | Pass |
-| `npm test` | 80 of 80 pass |
-| `npm run test:e2e` | 1557 checks pass, 0 fail |
+| `npm test` | 81 of 81 pass |
+| `npm run test:e2e` | 1681 checks pass, 0 fail |
 
 The unit tests compare the worked examples with the printed values, or check them another way: solutions are substituted back into their differential equations, vibration answers are compared with a time-step simulation, and thermodynamic cycles must balance their energy.
 

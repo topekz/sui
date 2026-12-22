@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const url = new URL('../dist/index.html', import.meta.url).href, shots = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(shots, { recursive: true });
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL', m); } };
-const part = process.argv[2]; // pages-360 | pages-768 | pages-1280 | tutor-0..3 | controls | app; none = all
+const part = process.argv[2]; // pages-360 | pages-768 | pages-1280 | tutor-0..3 | controls | answers | app; none = all
 const on = (x) => !part || part === x;
 const b = await chromium.launch();
 const open = async (w, h, opt = {}) => { const c = await b.newContext({ viewport: { width: w, height: h }, ...opt }); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && p.errs.push(m.text())); p.on('request', (r) => /^https?:/.test(r.url()) && p.errs.push('network: ' + r.url())); await p.goto(url); return p; };
@@ -66,6 +66,18 @@ const ph = await open(360, 740), pp = ph.getByTestId('player'); await go(ph, 'tu
 
 ok(!p.errs.length, 'errors: ' + p.errs.slice(0, 3));
 }
+if (on('answers')) {
+const p = await open(1280, 900);
+// show answers: every practice part, every quick check, the key; and what it does to the score
+for (const q of ['q', 'vq', 'dq', 'tq'].flatMap((x) => seq(x, 6))) { await go(p, 'practice-' + q); const n = await p.getByRole('button', { name: /^Show answer to part/ }).count(), one = p.getByRole('button', { name: 'Show answer to part a', exact: true });
+  await one.click(); ok((await p.getByTestId('answer').count()) === 1, `${q} one answer`); await btn(p, 'Show all answers').click(); ok((await p.getByTestId('answer').count()) === n && !(await p.locator('.katex-error').count()), `${q} all answers`); await btn(p, 'Hide all answers').click(); ok(!(await p.getByTestId('answer').count()), `${q} hidden`); }
+await go(p, 'practice-dq1'); await btn(p, 'Show all answers').click(); await p.waitForTimeout(500); await p.screenshot({ path: shots + 'answers.png', fullPage: true }); await btn(p, 'Show full solution').click(); ok(await p.getByTestId('player').isVisible(), 'solution before submitting');
+await p.getByRole('radio').first().check(); await btn(p, 'Submit answers').click(); await btn(p, 'Submit anyway').click(); ok(await p.getByText('not count in your progress', { exact: false }).isVisible() && (await store(p)).practice[0].helped.length === 3, 'opened answers are not counted');
+for (const l of [...lessons, ...more]) { await go(p, 'lesson-' + l); const b0 = btn(p, 'Show answer'), n = await b0.count(); for (let i = 0; i < n; i++) await b0.first().click(); ok(n > 1 && (await p.getByText('Answer:', { exact: false }).count()) >= n, `${l} quick-check answers`); }
+for (const [name, n] of [['Machines & Vibration', 12], ['Differential Equations', 6], ['Applied Thermo', 6]]) { await go(p, 'key'); await p.getByRole('button', { name, exact: true }).click(); await btn(p, 'Show all answers').click(); ok((await p.getByTestId('key-answers').count()) === n && !(await p.locator('.katex-error').count()), `${name} key opens all`); await p.waitForTimeout(400); await p.screenshot({ path: `${shots}key-${name.split(' ')[0]}.png`, fullPage: true }); }
+const m = await open(360, 740); await go(m, 'practice-dq6'); await btn(m, 'Show all answers').click(); await m.waitForTimeout(500); ok((await m.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, 'phone answers fit'); await m.screenshot({ path: shots + 'answers-phone.png', fullPage: true });
+ok(!p.errs.length, 'errors: ' + p.errs.slice(0, 3)); await p.context().close();
+}
 if (on('app')) {
 const p = await open(1280, 900);
 // 3. lesson: modes, checks, studied, labs
@@ -81,7 +93,7 @@ await go(p, 'lesson-e2'); await p.locator('input[type=range]').first().fill('90'
 await go(p, 'formulas'); const nF = await p.getByTestId('formula').count(); await p.getByRole('searchbox').fill('stroke'); const nS = await p.getByTestId('formula').count(); ok(nF === 40 && nS > 0 && nS < nF, `search ${nF} -> ${nS}`);
 await p.getByRole('searchbox').fill('zzz'); ok(await p.getByText('0 formulas').isVisible(), 'empty search'); await p.getByLabel('The question asks for').selectOption('size'); ok(await p.locator('ol a', { hasText: 'Solid-disc flywheel' }).isVisible(), 'guide');
 // 5. practice
-await go(p, 'key'); ok((await p.getByText('Locked.').count()) === 12, 'key locked'); await go(p, 'practice-q3');
+await go(p, 'key'); ok((await p.getByRole('button', { name: /^Show answer to question/ }).count()) === 12 && !(await p.getByTestId('key-answers').count()), 'key closed at first'); await go(p, 'practice-q3');
 ok(!(await p.getByText('Worked solution').count()), 'solution hidden'); await btn(p, 'Hint').first().click(); ok(await p.getByText('The stroke is two crank radii.').isVisible(), 'hint'); await btn(p, 'Which formula?').first().click();
 await btn(p, 'Not sure how to start? Plan your answer').click(); ok(await p.getByText('First line to write').isVisible() && await p.getByText('Primary reverse,').isVisible(), 'plan'); await btn(p, 'Show the working, not the answer').first().click(); ok(await p.getByText('Work out the last value yourself.').isVisible(), 'working frame'); await p.waitForTimeout(400); await p.screenshot({ path: shots + 'help.png', fullPage: true });
 await btn(p, 'Submit answers').click(); ok(await p.getByRole('alert').isVisible() && !(await btn(p, 'Submit anyway').count()), 'blank submit refused');
@@ -91,7 +103,7 @@ ok((await p.getByTestId('score').innerText()) === '4 of 6 marks', 'score 4/6: ' 
 await p.waitForTimeout(600); await p.screenshot({ path: shots + 'feedback.png', fullPage: true });
 await btn(p, 'Show this step in the solution').click(); await p.waitForTimeout(500); ok((await p.getByTestId('player').innerText()).includes('Step 3 of 7'), 'jumps to step');
 await p.reload(); ok(await p.getByTestId('score').isVisible(), 'attempt survives reload');
-await btn(p, 'Try a similar question').click(); ok(await p.getByText('8-cylinder radial').isVisible() && !(await p.getByTestId('score').count()), 'similar question'); await go(p, 'key'); ok((await p.getByText('Locked.').count()) === 11, 'key unlocked');
+await btn(p, 'Try a similar question').click(); ok(await p.getByText('8-cylinder radial').isVisible() && !(await p.getByTestId('score').count()), 'similar question'); await go(p, 'key'); await p.getByRole('button', { name: 'Show answer to question 3', exact: true }).click(); ok((await p.getByTestId('key-answers').count()) === 2, 'key shows original and similar');
 await go(p, 'practice-q2'); await p.getByRole('radio').nth(2).check(); await p.locator('#b').fill('E/(a'); ok(await p.getByText('A bracket is not closed.').isVisible(), 'expression error'); await p.locator('#b').fill('E/(a w^2)'); ok(await p.getByText('Reads as').isVisible(), 'preview'); await fill('c', '28.5', 'kg·m²'); await btn(p, 'Submit answers').click(); ok((await p.getByTestId('score').innerText()) === '5 of 5 marks', 'q2 full marks');
 await go(p, 'practice-q1'); await p.getByRole('radio', { name: '270°' }).check(); await p.getByRole('radio', { name: 'two, in different planes' }).check(); await p.locator('#c').fill('the forces are balanced'); await btn(p, 'Submit answers').click(); ok((await p.getByTestId('score').innerText()) === '2 of 4 marks', 'text marking'); await p.getByLabel(/Your mark/).selectOption('1'); ok((await p.getByTestId('score').innerText()) === '3 of 4 marks', 'manual mark'); await btn(p, 'Clear and retry').click(); ok(await btn(p, 'Submit answers').isVisible(), 'retry');
 // 6. exam
