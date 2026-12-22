@@ -23,7 +23,19 @@
 - [x] Plan and partial working in practice questions
 - [x] Notes recalculated; slips and missing answers listed
 
+### Version 3: vibration and two more subjects
+
+- [x] Subject switcher, with separate lessons, formulas, tests and progress figures
+- [x] Free vibration: four lessons, eight animations, six questions
+- [x] Differential Equations: 16 lessons, 27 animations, six questions
+- [x] Applied Thermodynamics: 14 lessons, 22 animations, six questions
+- [x] Worked answers checked by substitution, integration, simulation or against the slides
+
 ## Possible next steps
+
+- [ ] Confirm the topics of Test 2 with the lecturer, then set the default test to match
+- [ ] Forced vibration, isolation and two degrees of freedom, when notes are available
+- [ ] Past papers for Differential Equations and Applied Thermodynamics, to match question style and marks
 
 - [ ] Get the official syllabus and formula sheet, then check coverage
 - [ ] Get the lecturer's answer on the three points in SOURCE_ANALYSIS.md

@@ -4,6 +4,7 @@ import { analyseTorque, crankAngle, crankFactor, crankResultant, rad, type Crank
 import { num } from '../engine/format';
 import type { ShaftPlane, Visual, VisVec } from '../content/types';
 import { useTween, type Nums } from './useTween';
+import { FlowView, LeverView, PlotView, SmdView } from './Visuals2';
 
 const ROLE = { known: 'var(--kn)', unknown: 'var(--un)', answer: 'var(--an)', ghost: 'var(--soft)' };
 function Arrow({ x1, y1, x2, y2, c, w = 3, dash }: { x1: number; y1: number; x2: number; y2: number; c: string; w?: number; dash?: boolean }) {
@@ -161,5 +162,5 @@ export function DiscView({ r, t }: { r: number; t: number }) {
   </Frame>;
 }
 export function VisualView({ v }: { v: Visual }) {
-  return <figure className="m-0">{v.k === 'vec' ? <VecView {...v} /> : v.k === 'shaft' ? <ShaftView {...v} /> : v.k === 'torque' ? <TorqueView {...v} /> : v.k === 'crank' ? <CrankView {...v} /> : v.k === 'wheel' ? <WheelView {...v} /> : v.k === 'engine' ? <EngineView {...v} /> : <DiscView {...v} />}{v.caption && <figcaption className="mt-1 text-center text-sm text-soft">{v.caption}</figcaption>}</figure>;
+  return <figure className="m-0">{v.k === 'vec' ? <VecView {...v} /> : v.k === 'shaft' ? <ShaftView {...v} /> : v.k === 'torque' ? <TorqueView {...v} /> : v.k === 'crank' ? <CrankView {...v} /> : v.k === 'wheel' ? <WheelView {...v} /> : v.k === 'engine' ? <EngineView {...v} /> : v.k === 'plot' ? <PlotView {...v} /> : v.k === 'lever' ? <LeverView {...v} /> : v.k === 'smd' ? <SmdView {...v} /> : v.k === 'flow' ? <FlowView {...v} /> : <DiscView {...v} />}{v.caption && <figcaption className="mt-1 text-center text-sm text-soft">{v.caption}</figcaption>}</figure>;
 }

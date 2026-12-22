@@ -14,9 +14,9 @@ export function PartInput({ p, a, onChange, id, disabled }: { p: Part; a?: Answe
   if (p.kind === 'expression') {
     let tex = '', err = ''; if (v.trim()) try { tex = toTex(parse(v, p.vars.map((x) => x.id)), Object.fromEntries(p.vars.map((x) => [x.id, x.tex]))); } catch (e) { err = (e as Error).message; }
     const put = (s: string) => onChange({ v: v + s });
-    return <div className="space-y-2"><div className="flex flex-wrap items-center gap-2"><Tex t="I =" /><input id={id} aria-labelledby={`${id}-q`} autoComplete="off" autoCapitalize="off" spellCheck={false} className="field w-64 max-w-full" disabled={disabled} value={v} onChange={(e) => onChange({ v: e.target.value })} /></div>
+    return <div className="space-y-2"><div className="flex flex-wrap items-center gap-2"><Tex t={p.lhs ?? 'I ='} /><input id={id} aria-labelledby={`${id}-q`} autoComplete="off" autoCapitalize="off" spellCheck={false} className="field w-64 max-w-full" disabled={disabled} value={v} onChange={(e) => onChange({ v: e.target.value })} /></div>
       {!disabled && <div className="flex flex-wrap gap-1.5">{[...p.vars.map((x) => [x.id, x.tex, x.m]), ['/', '/', 'divide'], ['*', '\\times', 'multiply'], ['^2', 'x^2', 'squared'], ['(', '(', 'open bracket'], [')', ')', 'close bracket']].map(([ins, t, m]) => <button key={ins} type="button" aria-label={`Insert ${m}`} title={m} className="btn !min-h-10 !px-3" onClick={() => put(ins)}><Tex t={t} /></button>)}<button type="button" className="btn !min-h-10 !px-3" onClick={() => onChange({ v: '' })}>Clear</button></div>}
-      <div className="min-h-12" aria-live="polite">{tex && <span className="flex items-center gap-2"><span className="text-sm text-soft">Reads as</span><Tex t={`I = ${tex}`} block /></span>}{err && <span className="text-sm text-un">{err}</span>}</div></div>;
+      <div className="min-h-12" aria-live="polite">{tex && <span className="flex items-center gap-2"><span className="text-sm text-soft">Reads as</span><Tex t={`${p.lhs ?? 'I ='} ${tex}`} block /></span>}{err && <span className="text-sm text-un">{err}</span>}</div></div>;
   }
   return <textarea id={id} aria-labelledby={`${id}-q`} rows={3} className="field w-full max-w-2xl" disabled={disabled} value={v} onChange={(e) => onChange({ v: e.target.value })} />;
 }

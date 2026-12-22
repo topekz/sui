@@ -5,7 +5,8 @@ import { SEQUENCES } from '../src/content/sequences';
 import { FORMULAS, GOALS, formula } from '../src/content/formulas';
 import { LESSONS, TOPICS } from '../src/content/lessons';
 import { METHODS, PLANS } from '../src/content/methods';
-import { MISSING, NOTE_ANSWERS, NOTE_ISSUES, PAST } from '../src/content/sources';
+import { MISSING, NOTE_ANSWERS, NOTE_ISSUES, PAST, SOURCES } from '../src/content/sources';
+import { SUBJECTS, questionIds } from '../src/content/subjects';
 import { MACROS } from '../src/components/macros';
 import { markPart, markQuestion, problemWith, readNumber, type Answers } from '../src/engine/marking';
 import { evaluate, parse } from '../src/engine/expression';
@@ -17,7 +18,8 @@ const right = (p: Part) => p.kind === 'mcq' ? { v: String(p.answer) } : p.kind =
 const tex = (s: string) => katex.renderToString(s, { macros: { ...MACROS }, trust: true, strict: 'ignore', throwOnError: true });
 
 describe('practice questions', () => {
-  it('has exactly six, 60 marks, with three 15-mark exam questions', () => { expect(QUESTIONS).toHaveLength(6); expect(QUESTIONS.map((d) => totalMarks(getQuestion(d.id)))).toEqual([4, 5, 6, 15, 15, 15]); });
+  it('every set has exactly six, 60 marks, with three 15-mark exam questions', () => { const sets = SUBJECTS.flatMap((x) => x.sets); expect(sets).toHaveLength(4); for (const t of sets) expect(t.qs.map((q) => totalMarks(getQuestion(q))), t.id).toEqual([4, 5, 6, 15, 15, 15]); expect(sets.flatMap((t) => t.qs).sort()).toEqual(QUESTIONS.map((d) => d.id).sort()); });
+  it('exam modes name real questions of their subject', () => { for (const x of SUBJECTS) for (const m of x.modes) { for (const q of m.qs) expect(questionIds(x.id)).toContain(q); const said = m.text.match(/(\d+) marks/); if (said && !m.text.includes('Three 15-mark')) expect(m.qs.reduce((n, q) => n + totalMarks(getQuestion(q)), 0), m.id).toBe(Number(said[1])); } });
   it('the printed answer of every variant earns full marks', () => { for (const q of all) { const a: Answers = {}; q.parts.forEach((p) => (a[p.id] = right(p))); const r = markQuestion(q, a); expect(r.got, `${q.id} ${JSON.stringify(r.parts.filter((x) => x.status !== 'correct'))}`).toBe(totalMarks(q)); } });
   it('no trap is accepted, and each is diagnosed', () => {
     for (const q of all) for (const p of q.parts) {
@@ -82,7 +84,11 @@ describe('content integrity', () => {
     expect(LESSONS.map((l) => l.id).sort()).toEqual(TOPICS.flatMap((t) => t.lessons).sort());
     for (const l of LESSONS) { for (const f of l.formulas) expect(formula(f), f).toBeTruthy(); expect(SEQUENCES.some((s) => s.id === l.sequence)).toBe(true); expect(l.checks.length).toBeGreaterThan(1); l.checks.forEach((c) => expect(c.options[c.answer]).toBeTruthy()); }
     for (const g of GOALS) for (const c of g.chain) expect(formula(c.f), c.f).toBeTruthy();
-    for (const s of SEQUENCES) for (const f of s.formulas) expect(formula(f), f).toBeTruthy();
+    for (const s of SEQUENCES) { for (const f of s.formulas) expect(formula(f), f).toBeTruthy(); expect(LESSONS.some((l) => l.id === s.lesson), s.id).toBe(true); }
+    for (const list of [FORMULAS, LESSONS, SEQUENCES, QUESTIONS, GOALS, METHODS, TOPICS] as { id: string }[][]) expect(new Set(list.map((x) => x.id)).size).toBe(list.length);
+    for (const l of LESSONS) for (const p of l.prerequisites) expect(LESSONS.some((x) => x.id === p), p).toBe(true);
+    for (const f of FORMULAS) { for (const t of [f.name, f.tex, f.conditions, f.when, f.notWhen, f.example.text, f.example.tex, f.source]) expect(t.trim(), f.id).not.toBe(''); f.vars.forEach((v) => expect(v.m.trim()).not.toBe('')); }
+    for (const f of FORMULAS) expect(LESSONS.some((l) => l.id === f.lesson), f.id).toBe(true);
   });
   it('every TeX string in the app renders', () => {
     const seen: string[] = []; const bad: string[] = [];
@@ -90,7 +96,7 @@ describe('content integrity', () => {
       if (typeof o === 'string') { const list = key === 'tex' || key === 'method' || key === 's' ? [o] : [...o.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]); for (const t of list) { seen.push(t); if (/NaN|undefined|Infinity/.test(t)) bad.push(t); try { tex(t); } catch (e) { bad.push(`${t}: ${e}`); } } if (/NaN|undefined/.test(o)) bad.push(o); if ((o.match(/\$/g) ?? []).length % 2) bad.push('odd $: ' + o); }
       else if (Array.isArray(o)) o.forEach((x) => walk(x, key)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) walk(v, k);
     };
-    walk([all, SEQUENCES, FORMULAS, GOALS, LESSONS, TOPICS, PAST, MISSING, METHODS, PLANS, NOTE_ISSUES, NOTE_ANSWERS]);
+    walk([all, SEQUENCES, FORMULAS, GOALS, LESSONS, TOPICS, SOURCES, SUBJECTS, PAST, MISSING, METHODS, PLANS, NOTE_ISSUES, NOTE_ANSWERS]);
     expect(bad).toEqual([]); expect(seen.length).toBeGreaterThan(500);
   });
 });

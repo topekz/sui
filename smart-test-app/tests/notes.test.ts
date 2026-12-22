@@ -5,7 +5,7 @@ import { solveFly, solveInline, solveRadial, solveShaft } from '../src/content/s
 import { hideAnswers } from '../src/components/macros';
 import { QUESTIONS, getQuestion } from '../src/content/questions';
 import { LESSON_METHOD, PLANS, method } from '../src/content/methods';
-import { NOTE_ANSWERS } from '../src/content/sources';
+import { SOURCES } from '../src/content/sources';
 import { SEQUENCES } from '../src/content/sequences';
 import * as N from '../src/content/noteExamples';
 const near = (a: number, b: number, tol = 0.005) => expect(Math.abs(a - b) / Math.abs(b), `${a} vs ${b}`).toBeLessThan(tol);
@@ -58,7 +58,7 @@ describe('flywheel notes', () => {
   });
 });
 describe('answering help', () => {
-  it('every question has a plan and every method exists', () => { for (const d of QUESTIONS) { expect(PLANS[d.id]).toBeTruthy(); const m = PLANS[d.id].method; if (m) expect(method(m)).toBeTruthy(); } for (const m of Object.values(LESSON_METHOD)) if (m) expect(method(m)).toBeTruthy(); for (const a of NOTE_ANSWERS) if (a.seq) expect(SEQUENCES.some((s) => s.id === `seq-${a.seq}`)).toBe(true); });
+  it('every question has a plan and every method exists', () => { for (const d of QUESTIONS) { expect(PLANS[d.id]).toBeTruthy(); const m = PLANS[d.id].method; if (m) expect(method(m)).toBeTruthy(); } for (const m of Object.values(LESSON_METHOD)) if (m) expect(method(m)).toBeTruthy(); for (const a of Object.values(SOURCES).flatMap((x) => x.answers)) if (a.seq) expect(SEQUENCES.some((s) => s.id === `seq-${a.seq}`)).toBe(true); });
   it('“working, not the answer” hides the final value of every numeric part', () => {
     expect(hideAnswers('x = \\an{\\frac{1}{2}} + 1')).toBe('x = \\un{\\;?\\;} + 1');
     for (const d of QUESTIONS) for (let v = 0; v < d.variants; v++) for (const p of getQuestion(d.id, v).parts) if (p.kind === 'numeric') { const last = p.method.join(' '); expect(last, `${d.id}${p.id}`).toContain('\\an{'); expect(hideAnswers(last)).not.toContain('\\an{'); }

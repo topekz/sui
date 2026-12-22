@@ -5,26 +5,23 @@ import { problemWith } from '../engine/marking';
 import { H1, H2, Panel, Rich, Tag, clock } from '../components/ui';
 import { PartInput, Statement } from '../components/PartInput';
 import { go } from '../router';
+import { subject } from '../content/subjects';
+import type { SubjectId } from '../content/types';
 import { get, set, useStore, type LiveExam } from '../store/store';
 
-const MODES = [
-  { id: 'real', name: 'Past-paper format', qs: ['q6', 'q4', 'q5'], text: 'Three 15-mark questions: shaft, engine, flywheel. 45 marks, 90 minutes, as in the real test.', min: 90 },
-  { id: 'full', name: 'All six questions', qs: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'], text: 'From basic to examination level. 60 marks.', min: 120 },
-  { id: 'quick', name: 'Short test', qs: ['q1', 'q2', 'q3'], text: 'The three shorter questions. 15 marks.', min: 25 },
-];
 export function finishExam() {
   const l = get().live; if (!l) return;
   const items = l.items.map((i) => { const answers = l.answers[i.q] ?? {}; return { ...i, answers, parts: markQuestion(getQuestion(i.q, i.v), answers).parts }; });
   set((z) => ({ live: null, exams: [{ id: l.id, mode: l.mode, startedAt: l.startedAt, usedSec: Math.round((Math.min(Date.now(), l.endsAt) - l.startedAt) / 1000), minutes: l.minutes, items }, ...z.exams].slice(0, 30) }));
   go(`results-${l.id}`);
 }
-export function Exam() { const s = useStore(); return s.live ? <Running x={s.live} /> : <Setup />; }
+export function Exam({ sid }: { sid: SubjectId }) { const s = useStore(); return s.live ? <Running x={s.live} /> : <Setup sid={sid} />; }
 
-function Setup() {
-  const [mode, setMode] = useState(MODES[0]), [min, setMin] = useState('90'), [fresh, setFresh] = useState(true), m = Number(min), ok = Number.isFinite(m) && m >= 1 && m <= 300;
+function Setup({ sid }: { sid: SubjectId }) {
+  const MODES = subject(sid).modes, [mode, setMode] = useState(MODES[0]), [min, setMin] = useState(String(MODES[0].min)), [fresh, setFresh] = useState(true), m = Number(min), ok = Number.isFinite(m) && m >= 1 && m <= 300;
   const begin = () => { const now = Date.now(); set({ live: { id: String(now), mode: mode.name, startedAt: now, endsAt: now + m * 60000, minutes: m, items: mode.qs.map((q) => { const d = QUESTIONS.find((x) => x.id === q)!; return { q, v: fresh ? 1 + Math.floor(Math.random() * (d.variants - 1)) : 0 }; }), answers: {}, flags: [], at: 0 } }); scrollTo(0, 0); };
   return <><H1 sub="No hints and no feedback until you submit. The clock keeps running if you leave this page, and the test is handed in when time is up.">Test simulator</H1>
-    <fieldset className="mb-7"><legend className="mb-3 text-xl font-bold">Choose a paper</legend><div className="grid gap-3 md:grid-cols-3">{MODES.map((x) => <label key={x.id} className={`cursor-pointer rounded-xl border-2 p-4 ${mode.id === x.id ? 'border-act bg-panel' : 'border-line'}`}><span className="mb-1 flex items-center gap-3 text-lg font-semibold"><input type="radio" name="mode" className="size-5 accent-[var(--act)]" checked={mode.id === x.id} onChange={() => { setMode(x); setMin(String(x.min)); }} />{x.name}</span><span className="text-soft">{x.text}</span></label>)}</div></fieldset>
+    <fieldset className="mb-7"><legend className="mb-3 text-xl font-bold">{subject(sid).name}: choose a paper</legend><div className="grid gap-3 md:grid-cols-3">{MODES.map((x) => <label key={x.id} className={`cursor-pointer rounded-xl border-2 p-4 ${mode.id === x.id ? 'border-act bg-panel' : 'border-line'}`}><span className="mb-1 flex items-center gap-3 text-lg font-semibold"><input type="radio" name="mode" className="size-5 accent-[var(--act)]" checked={mode.id === x.id} onChange={() => { setMode(x); setMin(String(x.min)); }} />{x.name}</span><span className="text-soft">{x.text}</span></label>)}</div></fieldset>
     <div className="mb-7 flex flex-wrap items-end gap-6"><label className="font-medium">Duration in minutes<input className="field mt-1 block w-36" type="number" min={1} max={300} value={min} onChange={(e) => setMin(e.target.value)} aria-invalid={!ok} /></label><label className="flex min-h-11 items-center gap-3 font-medium"><input type="checkbox" className="size-5 accent-[var(--act)]" checked={fresh} onChange={(e) => setFresh(e.target.checked)} />Use new numbers, different from the practice set</label></div>
     {!ok && <p className="mb-4 text-bad">Enter between 1 and 300 minutes.</p>}
     <button className="btn btn-main !px-7 text-lg" disabled={!ok} onClick={begin}>Start the test</button>

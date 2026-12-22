@@ -1,6 +1,8 @@
-import type { Formula } from './types';
+import { PACKS } from './packs';
+import { subjectOf } from './lessons';
+import type { Formula, Goal, SubjectId } from './types';
 const w = { s: '\\omega', m: 'angular speed of the shaft', u: 'rad/s' };
-export const FORMULAS: Formula[] = [
+const MECH_FORMULAS: Formula[] = [
   { id: 'omega', name: 'Speed conversion', tex: '\\omega = \\frac{2\\pi N}{60}', vars: [w, { s: 'N', m: 'speed in revolutions per minute', u: 'rpm' }], conditions: 'Always valid.', when: 'A speed is given in rpm and the next formula contains $\\omega$.', notWhen: 'The speed is already in rad/s, or you only need a ratio of speeds such as $\\alpha$, where rpm cancels.', example: { text: 'Shaft at 1200 rpm:', tex: '\\omega = \\frac{2\\pi(1200)}{60} = 125.7\\ \\text{rad/s}' }, lesson: 'r1', source: 'All schemes' },
   { id: 'centrifugal', name: 'Rotating unbalance force', tex: 'F = mr\\omega^2', vars: [{ s: 'F', m: 'dynamic (centrifugal) force', u: 'N' }, { s: 'm', m: 'unbalanced mass; negative if removed', u: 'kg' }, { s: 'r', m: 'distance of that mass from the shaft axis', u: 'm' }, w], conditions: 'Constant speed, rigid shaft.', when: 'You know the net $mr$ at a plane or bearing and want newtons.', notWhen: 'You want the static load from weight, or the force from a piston that moves in a straight line.', example: { text: '$mr = 0.02$ kg·m at 125.7 rad/s:', tex: 'F = 0.02(125.7)^2 = 315.8\\ \\text{N}' }, lesson: 'r1', source: '2020/21-1 Q1' },
   { id: 'eccentric', name: 'Eccentric rotor', tex: 'mr = M e', vars: [{ s: 'M', m: 'whole mass of the rotor', u: 'kg' }, { s: 'e', m: 'distance of its centre of mass from the axis', u: 'm' }], conditions: 'The rotor’s centre of mass has moved off the axis.', when: 'The question gives a radius of eccentricity for a complete rotor.', notWhen: 'A small mass was added or removed; then use that small mass and its own radius.', example: { text: '5 kg rotor, 1.5 cm eccentric:', tex: 'mr = 5(0.015) = 0.075\\ \\text{kg m}' }, lesson: 'r1', source: '2022/23-2 Q1' },
@@ -30,10 +32,11 @@ export const FORMULAS: Formula[] = [
   { id: 'machine-inertia', name: 'Flywheel share of the inertia', tex: 'I_{flywheel} = I_{overall} - I_{machine}', vars: [{ s: 'I_{overall}', m: 'inertia found from $\\beta E/\\alpha\\omega^2$', u: 'kg·m²' }, { s: 'I_{machine}', m: 'inertia already in the motor and machine', u: 'kg·m²' }], conditions: 'All parts turn at the same speed.', when: 'The question gives the inertia of the rotating parts.', notWhen: 'No machine inertia is given; the flywheel then supplies everything.', example: { text: '2022/23-1 Q3:', tex: 'I_{flywheel} = 4.863 - 1.52 = 3.34\\ \\text{kg m}^2' }, lesson: 'f3', source: '2022/23-1 Q3(i)' },
   { id: 'disc', name: 'Solid-disc flywheel', tex: 'I = \\tfrac12 mr^2 = \\tfrac12\\,\\rho\\pi r^4 t', vars: [{ s: '\\rho', m: 'density', u: 'kg/m³' }, { s: 'r', m: 'disc radius', u: 'm' }, { s: 't', m: 'disc thickness', u: 'm' }], conditions: 'Uniform solid disc.', when: 'You need dimensions from $I$ with a density and an $r:t$ ratio. Replace $t$ first, giving $r^5$.', notWhen: 'The mass sits in a thin rim (then $I = mr^2$), or a radius of gyration is given (then $I = mk^2$).', example: { text: '$I = 19.1$, $\\rho = 8500$, $r = 4t$:', tex: 'r = \\left(\\frac{8(19.1)}{8500\\pi}\\right)^{1/5} = 0.356\\ \\text{m}' }, lesson: 'f3', source: '2021/22-1 Q3(iii)' },
 ];
+export const FORMULAS: Formula[] = [...MECH_FORMULAS, ...PACKS.flatMap((p) => p.formulas)];
 export const formula = (id: string) => FORMULAS.find((f) => f.id === id)!;
 
 /** Selection guide: what the question asks → which clues to look for → formula chain in order. */
-export const GOALS: { id: string; ask: string; clues: string; chain: { f: string; why: string }[] }[] = [
+const MECH_GOALS: Goal[] = [
   { id: 'bearing', ask: 'Dynamic force on two bearings', clues: 'Masses added or removed at given radius and angle, spacing along a shaft, speed in rpm.', chain: [{ f: 'sum-mrd', why: 'Two unknown bearings: put the reference at one to remove it.' }, { f: 'resultant', why: 'Combine x and y at the first bearing.' }, { f: 'sum-mr', why: 'Only one unknown is left now.' }, { f: 'omega', why: 'Speed is in rpm.' }, { f: 'centrifugal', why: 'Turn each mr into newtons.' }] },
   { id: 'balance', ask: 'Masses to add so the shaft is balanced', clues: '“To be added at discs C and E”, a fixed radius for the added masses.', chain: [{ f: 'sum-mrd', why: 'Reference at one of the two correction planes.' }, { f: 'sum-mr', why: 'Gives the second correction plane.' }, { f: 'resultant', why: 'Size and angle of each. Divide by the given radius for the mass.' }] },
   { id: 'total', ask: 'Maximum total force, or which bearing to choose', clues: '“Total”, “maximum”, bearing ratings, disc masses given.', chain: [{ f: 'centrifugal', why: 'Dynamic part.' }, { f: 'static', why: 'Weight part.' }, { f: 'max-total', why: 'Worst instant: they line up.' }] },
@@ -47,3 +50,6 @@ export const GOALS: { id: string; ask: string; clues: string; chain: { f: string
   { id: 'inertiag', ask: 'Moment of inertia of the flywheel', clues: 'Permitted speed fluctuation as a percentage or a speed range.', chain: [{ f: 'mean-torque', why: 'Baseline for the areas.' }, { f: 'energy-fluct', why: 'Highest minus lowest running total.' }, { f: 'speed-coeff', why: 'If a speed range is given instead of α.' }, { f: 'inertia', why: 'Overall inertia.' }, { f: 'machine-inertia', why: 'Subtract what the machine already has.' }] },
   { id: 'size', ask: 'Radius and thickness of the flywheel', clues: 'A density and a radius-to-thickness ratio.', chain: [{ f: 'disc', why: 'Substitute t in terms of r and take the fifth root.' }] },
 ];
+export const GOALS: Goal[] = [...MECH_GOALS, ...PACKS.flatMap((p) => p.goals)];
+export const formulasIn = (s: SubjectId) => FORMULAS.filter((f) => subjectOf(f.lesson) === s);
+export const goalsIn = (s: SubjectId) => GOALS.filter((g) => subjectOf(formula(g.chain[0].f).lesson) === s);

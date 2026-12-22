@@ -3,6 +3,7 @@
 import { ang, G, mag, omega, polar, solveTwoPlanes, staticReactions, sum } from '../engine/mechanics';
 import { degs, num } from '../engine/format';
 import { flyScenes, radialScenes, shaftScenes, solveFly, solveRadial, solveShaft, solveV, vScenes, type ShaftProblem } from './solvers';
+import { PACKS } from './packs';
 import type { Part, Question, QuestionDef, Scene } from './types';
 
 const FORCE = ['N', 'kN', 'kg·m', 'J'], INERTIA = ['kg·m²', 'kg·m', 'J', 'N·m'], LEN = ['m', 'mm', 'cm', 'kg·m'];
@@ -232,6 +233,7 @@ function q6(v: number): Question {
 export const QUESTIONS: QuestionDef[] = [
   { id: 'q1', n: 1, variants: Q1V.length, make: q1 }, { id: 'q2', n: 2, variants: Q2V.length, make: q2 }, { id: 'q3', n: 3, variants: Q3V.length, make: q3 },
   { id: 'q4', n: 4, variants: Q4V.length, make: q4 }, { id: 'q5', n: 5, variants: Q5V.length, make: q5 }, { id: 'q6', n: 6, variants: Q6V.length, make: q6 },
+  ...PACKS.flatMap((p) => p.questions),
 ];
 const cache = new Map<string, Question>();
 export function getQuestion(id: string, variant = 0): Question {
@@ -239,4 +241,6 @@ export function getQuestion(id: string, variant = 0): Question {
   if (!cache.has(key)) cache.set(key, QUESTIONS.find((q) => q.id === id)!.make(variant));
   return cache.get(key)!;
 }
+/** "Q3" for the first set, "V3", "D3" or "T3" for the others. */
+export const questionOf = (n: number | string) => (typeof n === 'number' ? `Q${n}` : n);
 export const totalMarks = (q: Question) => q.parts.reduce((s: number, p: Part) => s + p.marks, 0);

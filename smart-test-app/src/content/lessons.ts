@@ -1,13 +1,14 @@
-import type { Lesson, LessonId, Topic } from './types';
+import { PACKS } from './packs';
+import type { Lesson, LessonId, SubjectId, Topic } from './types';
 const q = (q: string, options: string[], answer: number, why: string) => ({ q, options, answer, why });
 
-export const TOPICS: Topic[] = [
-  { id: 'rotating', title: 'Balancing of rotating masses', outcome: 'CLO3: analyse and solve problems in balancing of rotating and reciprocating machinery.', summary: 'Shafts whose discs have gained or lost material: the forces this puts on the bearings and how to cancel them.', skills: ['Resolving vectors', 'Moments', 'Quadrant of an angle', 'rpm to rad/s'], pattern: 'Question 1 of every past paper, 15 marks.', lessons: ['r1', 'r2', 'r3', 'r4'] },
-  { id: 'reciprocating', title: 'Balancing of reciprocating engines', outcome: 'CLO3: analyse and solve problems in balancing of rotating and reciprocating machinery.', summary: 'Pistons shake the engine frame. How much of that shaking survives depends on how the cylinders are arranged: in line, in a star or in a V.', skills: ['Mirror angles', 'Adding vectors', 'Fractions of a common force'], pattern: 'Question 2 of every past paper, 15 marks. The papers supplied ask about V and radial engines; the lecture notes also set in-line engines as a 15-mark question.', lessons: ['e1', 'e4', 'e3', 'e2'] },
-  { id: 'flywheel', title: 'Turning moment and flywheels', outcome: 'CLO4: analyse the crank-effort diagram to solve problems involving the fluctuation of speed and energy of a flywheel.', summary: 'Torque that varies through a cycle makes the speed swing. A flywheel stores the surplus and limits the swing.', skills: ['Areas of rectangles, triangles and trapeziums', 'Similar triangles', 'Fifth roots'], pattern: 'Question 3 of every past paper, 15 marks.', lessons: ['f1', 'f2', 'f3'] },
+const MECH_TOPICS: Topic[] = [
+  { id: 'rotating', subject: 'mech', short: 'Rotating', title: 'Balancing of rotating masses', outcome: 'CLO2: analyse and solve problems in balancing of rotating and reciprocating machinery.', summary: 'Shafts whose discs have gained or lost material: the forces this puts on the bearings and how to cancel them.', skills: ['Resolving vectors', 'Moments', 'Quadrant of an angle', 'rpm to rad/s'], pattern: 'Question 1 of every past paper, 15 marks.', lessons: ['r1', 'r2', 'r3', 'r4'] },
+  { id: 'reciprocating', subject: 'mech', short: 'Engines', title: 'Balancing of reciprocating engines', outcome: 'CLO2: analyse and solve problems in balancing of rotating and reciprocating machinery.', summary: 'Pistons shake the engine frame. How much of that shaking survives depends on how the cylinders are arranged: in line, in a star or in a V.', skills: ['Mirror angles', 'Adding vectors', 'Fractions of a common force'], pattern: 'Question 2 of every past paper, 15 marks. The papers supplied ask about V and radial engines; the lecture notes also set in-line engines as a 15-mark question.', lessons: ['e1', 'e4', 'e3', 'e2'] },
+  { id: 'flywheel', subject: 'mech', short: 'Flywheels', title: 'Turning moment and flywheels', outcome: 'CLO3: analyse the crank-effort diagram to solve problems involving the fluctuation of speed and energy of a flywheel.', summary: 'Torque that varies through a cycle makes the speed swing. A flywheel stores the surplus and limits the swing.', skills: ['Areas of rectangles, triangles and trapeziums', 'Similar triangles', 'Fifth roots'], pattern: 'Question 3 of every past paper, 15 marks.', lessons: ['f1', 'f2', 'f3'] },
 ];
 
-export const LESSONS: Lesson[] = [
+const MECH_LESSONS: Lesson[] = [
   {
     id: 'r1', topic: 'rotating', title: 'Unbalance and the rotating force', difficulty: 'Foundation', source: '2020/21-1 Q1, 2022/23-2 Q1', prerequisites: [], sequence: 'seq-r1', lab: 'unbalance',
     subtopics: ['Mass–radius product', 'Added, removed and eccentric mass', 'F = mrω²'],
@@ -152,5 +153,10 @@ export const LESSONS: Lesson[] = [
     checks: [q('$I_{overall} = 5$, machine 1.4 kg·m². The flywheel needs', ['6.4', '3.6', '5', '7'], 1, '$5 - 1.4 = 3.6$ kg·m².'), q('The ratio and density stay the same but $I$ doubles. The radius grows by a factor of about', ['2', '1.41', '1.15', '1.26'], 2, '$2^{1/5} = 1.149$.')],
   },
 ];
+export const TOPICS: Topic[] = [...MECH_TOPICS, ...PACKS.flatMap((p) => p.topics)];
+export const LESSONS: Lesson[] = [...MECH_LESSONS, ...PACKS.flatMap((p) => p.lessons)];
+export const topicsIn = (s: SubjectId) => TOPICS.filter((t) => t.subject === s);
+export const lessonsIn = (s: SubjectId) => topicsIn(s).flatMap((t) => t.lessons);
+export const subjectOf = (id: LessonId): SubjectId => topicOf(id).subject;
 export const lesson = (id: LessonId) => LESSONS.find((l) => l.id === id)!;
 export const topicOf = (id: LessonId) => TOPICS.find((t) => t.lessons.includes(id))!;

@@ -1,6 +1,6 @@
-import { LESSONS, TOPICS } from '../content/lessons';
+import { LESSONS, TOPICS, lesson, lessonsIn } from '../content/lessons';
 import { QUESTIONS, getQuestion } from '../content/questions';
-import type { LessonId, TopicId } from '../content/types';
+import type { LessonId, SubjectId, TopicId } from '../content/types';
 import type { PartResult } from '../engine/marking';
 import type { State } from './store';
 
@@ -21,8 +21,8 @@ export function groupStats(parts: PartResult[], by: 'lesson' | 'topic') {
   return m;
 }
 /** Weak lessons first (lowest score first, but never before a weak prerequisite), then unread lessons in teaching order. */
-export function revisionPlan(st: Record<LessonId, LessonStat>): { id: LessonId; why: string }[] {
-  const weak = LESSONS.filter((l) => st[l.id].pct !== null && st[l.id].pct! < PASS).sort((a, b) => st[a.id].pct! - st[b.id].pct!);
+export function revisionPlan(st: Record<LessonId, LessonStat>, subject: SubjectId): { id: LessonId; why: string }[] {
+  const mine = lessonsIn(subject).map(lesson), weak = mine.filter((l) => st[l.id].pct !== null && st[l.id].pct! < PASS).sort((a, b) => st[a.id].pct! - st[b.id].pct!);
   const out: { id: LessonId; why: string }[] = [];
   const add = (id: LessonId) => {
     if (out.some((o) => o.id === id)) return;
@@ -31,7 +31,7 @@ export function revisionPlan(st: Record<LessonId, LessonStat>): { id: LessonId; 
     out.push({ id, why: `${Math.round(st[id].pct! * 100)}% on recent questions` });
   };
   weak.forEach((l) => add(l.id));
-  LESSONS.filter((l) => !st[l.id].read && !out.some((o) => o.id === l.id)).forEach((l) => out.push({ id: l.id, why: 'Not studied yet' }));
+  mine.filter((l) => !st[l.id].read && !out.some((o) => o.id === l.id)).forEach((l) => out.push({ id: l.id, why: 'Not studied yet' }));
   return out;
 }
 export const questionFor = (id: LessonId) => QUESTIONS.map((d) => getQuestion(d.id)).filter((q) => q.parts.some((p) => p.lesson === id)).sort((a, b) => b.parts.filter((p) => p.lesson === id).length - a.parts.filter((p) => p.lesson === id).length)[0];

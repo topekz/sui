@@ -10,15 +10,17 @@ import { Bullets, H1, H2, Panel, Rich, Tag, Tex, pct } from '../components/ui';
 import { PartFeedback, PartInput, Statement, unready } from '../components/PartInput';
 import { Player } from '../components/Player';
 import { set, useStore } from '../store/store';
-import type { Part, Question } from '../content/types';
+import { questionIds, subject } from '../content/subjects';
+import type { Part, Question, SubjectId } from '../content/types';
 
-export function Practice({ id }: { id: string }) {
+export function Practice({ id, sid }: { id: string; sid: SubjectId }) {
   const s = useStore(), def = QUESTIONS.find((q) => q.id === id);
   if (def) { const v = (s.variant[def.id] ?? 0) % def.variants; return <QuestionView key={`${def.id}:${v}`} q={getQuestion(def.id, v)} v={v} n={def.variants} />; }
   return <>
-    <H1 sub="Six questions in the style of the past papers. Answer first; hints are there if you are stuck, and the full solution opens after you submit.">Practice questions</H1>
-    <ul className="divide-y divide-line border-y border-line">{QUESTIONS.map((d) => { const q = getQuestion(d.id), tries = s.practice.filter((a) => a.q === d.id), best = tries.length ? Math.max(...tries.map((a) => a.got / a.total)) : null; return <li key={d.id}><a href={`#practice-${d.id}`} className="grid items-center gap-x-5 gap-y-1 py-4 hover:text-act sm:grid-cols-[3rem_1fr_auto]"><span className="text-3xl font-bold text-act">{q.n}</span><span><span className="block text-lg font-semibold">{q.title}</span><span className="text-soft">{topicOf(q.lessons[0]).title}. {q.style}.</span></span><span className="flex flex-wrap gap-2"><Tag>{q.difficulty}</Tag><Tag>{totalMarks(q)} marks</Tag>{best !== null && <Tag tone={best >= 0.7 ? 'an' : 'un'}>Best {pct(best)}</Tag>}</span></a></li>; })}</ul>
-    <a className="btn mt-6" href="#key">Answer key</a>
+    <H1 sub="Each set has six questions, from basic to examination level. Answer first; hints are there if you are stuck, and the full solution opens after you submit.">Practice questions</H1>
+    {subject(sid).sets.map((set) => <section key={set.id} className="mb-8"><H2>{set.title}</H2><p className="mb-3 text-soft">{set.text}</p>
+    <ul className="divide-y divide-line border-y border-line">{set.qs.map((x) => QUESTIONS.find((d) => d.id === x)!).map((d) => { const q = getQuestion(d.id), tries = s.practice.filter((a) => a.q === d.id), best = tries.length ? Math.max(...tries.map((a) => a.got / a.total)) : null; return <li key={d.id}><a href={`#practice-${d.id}`} className="grid items-center gap-x-5 gap-y-1 py-4 hover:text-act sm:grid-cols-[3rem_1fr_auto]"><span className="text-3xl font-bold text-act">{q.n}</span><span><span className="block text-lg font-semibold">{q.title}</span><span className="text-soft">{topicOf(q.lessons[0]).title}. {q.style}.</span></span><span className="flex flex-wrap gap-2"><Tag>{q.difficulty}</Tag><Tag>{totalMarks(q)} marks</Tag>{best !== null && <Tag tone={best >= 0.7 ? 'an' : 'un'}>Best {pct(best)}</Tag>}</span></a></li>; })}</ul></section>)}
+    <a className="btn" href="#key">Answer key</a>
   </>;
 }
 
@@ -60,7 +62,7 @@ function QuestionView({ q, v, n }: { q: Question; v: number; n: number }) {
   </div>;
 }
 
-export function AnswerKey() {
+export function AnswerKey({ sid }: { sid: SubjectId }) {
   const s = useStore();
-  return <><H1 sub="A question’s answers appear here once you have submitted it, in practice or in a test.">Answer key</H1><div className="space-y-4">{QUESTIONS.map((d) => { const seen = [...new Set([...s.practice.filter((a) => a.q === d.id).map((a) => a.v), ...s.exams.flatMap((e) => e.items.filter((i) => i.q === d.id).map((i) => i.v))])].sort(); return <Panel key={d.id}><h2 className="mb-2 text-xl">Question {d.n}: {getQuestion(d.id).title}</h2>{!seen.length ? <p className="text-soft">Locked. <a className="prose-link" href={`#practice-${d.id}`}>Attempt this question</a> to open it.</p> : seen.map((v) => <div key={v} className="mt-3 border-t border-line pt-3"><p className="mb-1 font-semibold">{v ? `Similar question ${v}` : 'Original question'}</p><ul className="flex flex-wrap gap-x-7 gap-y-1">{getQuestion(d.id, v).final.map((x) => <li key={x}><Rich t={x} /></li>)}</ul></div>)}</Panel>; })}</div></>;
+  return <><H1 sub="A question’s answers appear here once you have submitted it, in practice or in a test.">Answer key</H1><div className="space-y-4">{QUESTIONS.filter((d) => questionIds(sid).includes(d.id)).map((d) => { const seen = [...new Set([...s.practice.filter((a) => a.q === d.id).map((a) => a.v), ...s.exams.flatMap((e) => e.items.filter((i) => i.q === d.id).map((i) => i.v))])].sort(); return <Panel key={d.id}><h2 className="mb-2 text-xl">Question {d.n}: {getQuestion(d.id).title}</h2>{!seen.length ? <p className="text-soft">Locked. <a className="prose-link" href={`#practice-${d.id}`}>Attempt this question</a> to open it.</p> : seen.map((v) => <div key={v} className="mt-3 border-t border-line pt-3"><p className="mb-1 font-semibold">{v ? `Similar question ${v}` : 'Original question'}</p><ul className="flex flex-wrap gap-x-7 gap-y-1">{getQuestion(d.id, v).final.map((x) => <li key={x}><Rich t={x} /></li>)}</ul></div>)}</Panel>; })}</div></>;
 }

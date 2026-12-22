@@ -1,10 +1,12 @@
-/** Small safe expression parser (no eval): + - * / ^ ( ), implicit multiplication, sqrt, pi. */
+/** Small safe expression parser (no eval): + - * / ^ ( ), implicit multiplication, sqrt, exp, ln, sin, cos, e, pi. */
+type Fn = 'exp' | 'ln' | 'sin' | 'cos';
+const FNS: Record<Fn, (x: number) => number> = { exp: Math.exp, ln: Math.log, sin: Math.sin, cos: Math.cos };
 export type Node =
-  | { t: 'num'; v: number } | { t: 'var'; n: string } | { t: 'neg'; a: Node } | { t: 'sqrt'; a: Node }
+  | { t: 'num'; v: number } | { t: 'var'; n: string } | { t: 'neg'; a: Node } | { t: 'sqrt'; a: Node } | { t: 'fn'; f: Fn; a: Node }
   | { t: 'bin'; op: '+' | '-' | '*' | '/' | '^'; a: Node; b: Node };
 
 export function parse(src: string, vars: string[]): Node {
-  const names = [...vars, 'sqrt', 'pi'].sort((a, b) => b.length - a.length);
+  const names = [...vars, 'sqrt', 'pi', 'exp', 'ln', 'sin', 'cos', 'e'].sort((a, b) => b.length - a.length);
   const s = src.replace(/\s+/g, '').replace(/×|·/g, '*').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3')
     .replace(/βE/g, 'E').replace(/ω/g, 'w').replace(/α/g, 'a').replace(/π/g, 'pi').replace(/\*\*/g, '^');
   if (!s) throw new Error('Type an expression first.');
@@ -45,6 +47,8 @@ export function parse(src: string, vars: string[]): Node {
     i += n.length;
     if (n === 'pi') return { t: 'num', v: Math.PI };
     if (n === 'sqrt') { if (peek() !== '(') fail('Write sqrt( … ).'); return { t: 'sqrt', a: atom() }; }
+    if (!vars.includes(n) && n in FNS) { if (peek() !== '(') fail(`Write ${n}( … ) with brackets.`); return { t: 'fn', f: n as Fn, a: atom() }; }
+    if (n === 'e' && !vars.includes('e')) return { t: 'num', v: Math.E };
     return { t: 'var', n };
   }
   const out = expr();
@@ -57,6 +61,7 @@ export function evaluate(n: Node, v: Record<string, number>): number {
     case 'var': return v[n.n];
     case 'neg': return -evaluate(n.a, v);
     case 'sqrt': return Math.sqrt(evaluate(n.a, v));
+    case 'fn': return FNS[n.f](evaluate(n.a, v));
     case 'bin': {
       const a = evaluate(n.a, v), b = evaluate(n.b, v);
       return n.op === '+' ? a + b : n.op === '-' ? a - b : n.op === '*' ? a * b : n.op === '/' ? a / b : a ** b;
@@ -66,9 +71,10 @@ export function evaluate(n: Node, v: Record<string, number>): number {
 export function toTex(n: Node, sym: Record<string, string>): string {
   const wrap = (c: Node) => (c.t === 'bin' && (c.op === '+' || c.op === '-')) || c.t === 'neg' ? `\\left(${toTex(c, sym)}\\right)` : toTex(c, sym);
   switch (n.t) {
-    case 'num': return n.v === Math.PI ? '\\pi' : String(n.v);
+    case 'num': return n.v === Math.PI ? '\\pi' : n.v === Math.E ? 'e' : String(n.v);
     case 'var': return sym[n.n] ?? n.n;
     case 'neg': return `-${wrap(n.a)}`;
+    case 'fn': return n.f === 'exp' ? `e^{${toTex(n.a, sym)}}` : `\\${n.f}\\left(${toTex(n.a, sym)}\\right)`;
     case 'sqrt': return `\\sqrt{${toTex(n.a, sym)}}`;
     case 'bin':
       if (n.op === '/') return `\\frac{${toTex(n.a, sym)}}{${toTex(n.b, sym)}}`;

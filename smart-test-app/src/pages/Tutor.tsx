@@ -1,13 +1,14 @@
-import { SEQUENCES } from '../content/sequences';
-import { TOPICS, topicOf } from '../content/lessons';
+import { sequencesIn } from '../content/sequences';
+import { topicOf, topicsIn } from '../content/lessons';
 import { formula } from '../content/formulas';
 import { Player } from '../components/Player';
 import { H1, Panel, Rich, Tex } from '../components/ui';
 import { go } from '../router';
 import { set, useStore } from '../store/store';
+import type { SubjectId } from '../content/types';
 
-export function Tutor({ id }: { id: string }) {
-  const s = useStore(), seq = SEQUENCES.find((x) => x.id === `seq-${id}`) ?? SEQUENCES[0];
+export function Tutor({ id, sid }: { id: string; sid: SubjectId }) {
+  const SEQUENCES = sequencesIn(sid), TOPICS = topicsIn(sid), s = useStore(), seq = SEQUENCES.find((x) => x.id === `seq-${id}`) ?? SEQUENCES[0];
   return <>
     <H1 sub="Past-paper problems and lecture-note examples, solved one line at a time. Each step says what is done and why.">Animated formula tutor</H1>
     <label className="mb-5 block max-w-xl font-medium">Choose a problem<select className="field mt-1 block w-full" value={seq.id.slice(4)} onChange={(e) => go(`tutor-${e.target.value}`)}>{TOPICS.map((t) => <optgroup key={t.id} label={t.title}>{SEQUENCES.filter((x) => topicOf(x.lesson).id === t.id).map((x) => <option key={x.id} value={x.id.slice(4)}>{x.notes ? 'Notes: ' : ''}{x.title}{s.watched[x.id] ? ' (watched)' : ''}</option>)}</optgroup>)}</select></label>

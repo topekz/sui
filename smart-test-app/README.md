@@ -1,6 +1,12 @@
-# Machines Test 2 Tutor
+# Smart Test Tutor
 
-A revision app for SEMM2223 Mechanics of Machines & Vibration, Test 2. It is based on past papers from 2020/21 to 2022/23 and the lecture notes: shaft balancing, engine balancing and flywheels.
+A revision app for three subjects. Each one is built from the past papers, notes and slides supplied for it.
+
+| Subject | Lessons | Animated examples | Practice questions |
+|---|---|---|---|
+| Machines & Vibration (SEMM2223, Test 2) | 15 | 29 | 12: balancing and flywheels, free vibration |
+| Differential Equations | 16 | 27 | 6 |
+| Applied Thermodynamics | 14 | 22 | 6 |
 
 ## Open it (nothing to install)
 
@@ -11,8 +17,10 @@ Your progress is saved in that browser. Keep the file in the same place: moving 
 
 ## Where to start
 
+Pick your subject at the top of the menu. On a phone, press Menu first.
+
 1. **Syllabus explorer:** pick a lesson. Beginner mode is plain language, Engineering mode is exam language.
-2. **Animated tutor:** watch a past-paper question solved one step at a time.
+2. **Animated tutor:** watch a question solved one step at a time.
 3. **Practice questions:** try before opening the solution. A wrong answer shows the step to look at.
 4. **Test simulator:** sit a timed test, then follow the revision order in the report.
 
@@ -36,6 +44,6 @@ The app opens in your browser. Press Ctrl+C in the terminal to stop it.
 
 ## More
 
-- [SOURCE_ANALYSIS.md](SOURCE_ANALYSIS.md): topics, formulas, mistakes found in the answer schemes, missing information
+- [SOURCE_ANALYSIS.md](SOURCE_ANALYSIS.md): topics, formulas, mistakes found in the files, missing information
 - [ARCHITECTURE.md](ARCHITECTURE.md): how it is built and how to add papers or questions
 - [PROJECT_STATUS.md](PROJECT_STATUS.md) and [TASKS.md](TASKS.md)

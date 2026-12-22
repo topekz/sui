@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { LESSONS, lesson, topicOf } from '../content/lessons';
+import { LESSONS, lesson, lessonsIn, subjectOf, topicOf } from '../content/lessons';
 import { formula } from '../content/formulas';
 import { SEQUENCES, sequence } from '../content/sequences';
 import { LESSON_METHOD } from '../content/methods';
 import { MethodCard } from '../components/MethodCard';
-import { CrankLab, FlywheelLab, UnbalanceLab } from '../components/Labs';
+import { LABS } from '../components/Labs';
 import { Player } from '../components/Player';
 import { Bullets, H1, H2, Panel, Rich, Segmented, Tag, Tex } from '../components/ui';
 import { questionFor } from '../store/stats';
@@ -21,7 +21,7 @@ export function QuickCheck({ c, id }: { c: Check; id: string }) {
 export function LessonPage({ id }: { id: string }) {
   const s = useStore(), l = LESSONS.find((x) => x.id === id);
   if (!l) return <><H1>Lesson not found</H1><a className="btn" href="#syllabus">Back to the syllabus</a></>;
-  const t = topicOf(l.id), eng = s.level === 'engineering', seq = sequence(l.sequence), more = SEQUENCES.filter((x) => x.lesson === l.id && x.id !== l.sequence), idx = LESSONS.indexOf(l), next = LESSONS[idx + 1], q = questionFor(l.id), Lab = l.lab === 'unbalance' ? UnbalanceLab : l.lab === 'crank' ? CrankLab : FlywheelLab;
+  const t = topicOf(l.id), eng = s.level === 'engineering', seq = sequence(l.sequence), more = SEQUENCES.filter((x) => x.lesson === l.id && x.id !== l.sequence), order = lessonsIn(subjectOf(l.id)), nx = order[order.indexOf(l.id) + 1], next = nx ? lesson(nx) : undefined, q = questionFor(l.id), Lab = LABS[l.lab ?? 'unbalance'];
   return <div className="space-y-9">
     <div><p className="mb-2 text-soft"><a className="prose-link" href="#syllabus">{t.title}</a></p><H1 sub={<>Used in {l.source}.</>}>{l.title}</H1>
       <div className="flex flex-wrap items-center gap-3"><Segmented label="Explanation level" value={s.level} onChange={(level) => set({ level })} options={[{ v: 'beginner', t: 'Beginner mode' }, { v: 'engineering', t: 'Engineering mode' }]} /><Tag>{l.difficulty}</Tag>{l.prerequisites.map((p) => <a key={p} className="prose-link text-sm" href={`#lesson-${p}`}>Study first: {lesson(p as LessonId).title}</a>)}</div></div>
@@ -35,7 +35,7 @@ export function LessonPage({ id }: { id: string }) {
     <section><H2>{l.derivation.title}</H2>{l.derivation.note && <p className="mb-3 text-soft"><Rich t={l.derivation.note} /></p>}
       <ol className="space-y-3">{l.derivation.steps.map((d, i) => <li key={i} className="grid items-center gap-x-6 gap-y-1 border-t border-line pt-3 md:grid-cols-[1.2fr_1fr]"><Tex t={d.tex} block /><p className="text-soft"><Rich t={d.why} /></p></li>)}</ol></section>
     {LESSON_METHOD[l.id] && <section><H2>How to answer this in the exam</H2><MethodCard id={LESSON_METHOD[l.id]!} /></section>}
-    <section><H2>Worked example: {seq.title}</H2><p className="mb-1 max-w-[75ch]"><Rich t={seq.problem} /></p><p className="mb-4 text-sm text-soft">From {seq.source}</p><Player scenes={seq.scenes} onDone={() => set((z) => ({ watched: { ...z.watched, [seq.id]: Date.now() } }))} />{more.length > 0 && <div className="mt-4"><p className="font-semibold">More worked examples from the lecture notes</p><ul className="mt-1 space-y-1">{more.map((x) => <li key={x.id}><a className="prose-link" href={`#tutor-${x.id.slice(4)}`}>{x.title}</a></li>)}</ul></div>}</section>
+    <section><H2>Worked example: {seq.title}</H2><p className="mb-1 max-w-[75ch]"><Rich t={seq.problem} /></p><p className="mb-4 text-sm text-soft">From {seq.source}</p><Player scenes={seq.scenes} onDone={() => set((z) => ({ watched: { ...z.watched, [seq.id]: Date.now() } }))} />{more.length > 0 && <div className="mt-4"><p className="font-semibold">More worked examples</p><ul className="mt-1 space-y-1">{more.map((x) => <li key={x.id}><a className="prose-link" href={`#tutor-${x.id.slice(4)}`}>{x.title}</a></li>)}</ul></div>}</section>
     <section><H2>Common mistakes</H2><Bullets items={l.mistakes} /></section>
     <section><H2>Quick check</H2><div className="grid gap-4 lg:grid-cols-2">{l.checks.map((c, i) => <QuickCheck key={i} c={c} id={`${l.id}:${i}`} />)}</div></section>
     <div className="flex flex-wrap gap-3 border-t border-line pt-6"><button className={`btn ${s.read[l.id] ? '' : 'btn-main'}`} aria-pressed={!!s.read[l.id]} onClick={() => set((z) => { const read = { ...z.read }; if (read[l.id]) delete read[l.id]; else read[l.id] = Date.now(); return { read }; })}>{s.read[l.id] ? 'Studied. Undo' : 'Mark as studied'}</button>{q && <a className="btn" href={`#practice-${q.id}`}>Practise this: Question {q.n}</a>}{next && <a className="btn" href={`#lesson-${next.id}`}>Next: {next.title}</a>}</div>

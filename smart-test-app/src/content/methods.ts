@@ -1,8 +1,8 @@
 /** Exam methods: the lecturer's "Solution Strategy" slides, one per question type, with what to write at each step. */
-import type { LessonId, Rich } from './types';
+import { PACKS } from './packs';
+import type { LessonId, Method, Plan } from './types';
 
-export interface Method { id: string; title: string; source: string; spot: Rich; steps: { do: string; how: Rich }[]; check: Rich }
-export const METHODS: Method[] = [
+const MECH_METHODS: Method[] = [
   { id: 'bearing', title: 'Force on two bearings (Type 2)', source: 'Chapter 5 notes, “Type 2: Force acting on bearing”', spot: 'The question asks for forces at bearings, a total load or a safe speed.',
     steps: [
       { do: 'Identify the type', how: 'Unknowns are the two **bearings**: Type 2.' },
@@ -48,11 +48,13 @@ export const METHODS: Method[] = [
       { do: 'Use the three equations', how: '$I = \\beta E/\\alpha\\omega_{mean}^2$, $\\ \\alpha = (\\omega_{max}-\\omega_{min})/\\omega_{mean}$, $\\ \\omega_{mean} = (\\omega_{max}+\\omega_{min})/2$.' }],
     check: 'Areas above the mean equal areas below, and the last energy returns to $U$.' },
 ];
+export const METHODS: Method[] = [...MECH_METHODS, ...PACKS.flatMap((p) => p.methods)];
 export const method = (id: string) => METHODS.find((m) => m.id === id)!;
-export const LESSON_METHOD: Record<LessonId, string | null> = { r1: null, r2: 'bearing', r3: 'balance', r4: 'bearing', e1: null, e2: 'cranks', e3: 'cranks', e4: 'inline', f1: 'flywheel', f2: 'flywheel', f3: 'flywheel' };
+export const LESSON_METHOD: Record<LessonId, string | null> = { r1: null, r2: 'bearing', r3: 'balance', r4: 'bearing', e1: null, e2: 'cranks', e3: 'cranks', e4: 'inline', f1: 'flywheel', f2: 'flywheel', f3: 'flywheel', ...Object.assign({}, ...PACKS.map((p) => p.lessonMethods)) };
 
 /** What to notice in each practice question before calculating. */
-export const PLANS: Record<string, { given: Rich[]; find: Rich; first: Rich; method: string | null }> = {
+export const PLANS: Record<string, Plan> = {
+  ...Object.assign({}, ...PACKS.map((p) => p.plans)),
   q1: { given: ['A small mass is **removed**, at a known angle.'], find: 'Directions and reasons. No long calculation.', first: 'Draw the disc, mark the hole, and ask which side is now heavier.', method: null },
   q2: { given: ['Energy fluctuation $\\beta E$ in J', 'Speed fluctuation $\\alpha$ as a percentage', 'Mean speed in rpm'], find: 'The moment of inertia $I$ in kg·m².', first: 'This is step 6 of the flywheel method: the areas are already done for you. Write down which symbols you have.', method: 'flywheel' },
   q3: { given: ['Stroke and rod length in mm', 'Reciprocating mass **per cylinder**', 'Speed in rpm'], find: 'The resultant primary and secondary forces.', first: 'Write $r = \\text{stroke}/2$ in metres.', method: 'cranks' },

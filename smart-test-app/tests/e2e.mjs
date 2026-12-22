@@ -13,7 +13,10 @@ const go = async (p, h) => { await p.evaluate((x) => { location.hash = x; }, h);
 const store = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('smart-test:semm2223-t2:v1')));
 const btn = (p, n) => p.getByRole('button', { name: n, exact: true });
 const lessons = ['r1', 'r2', 'r3', 'r4', 'e1', 'e2', 'e3', 'e4', 'f1', 'f2', 'f3'], notes = Array.from({ length: 10 }, (_, i) => 'n' + (i + 1));
-const pages = ['dashboard', 'syllabus', 'tutor', 'formulas', 'practice', 'exam', 'results', 'progress', 'key', ...lessons.map((l) => 'lesson-' + l), ...[...lessons, ...notes].map((l) => 'tutor-' + l), ...[1, 2, 3, 4, 5, 6].map((n) => 'practice-q' + n)];
+const seq = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1)), more = [...seq('v', 4), ...seq('d', 16), ...seq('t', 3), ...seq('g', 2), ...seq('c', 3), ...seq('i', 2), ...seq('h', 2), ...seq('p', 2)], moreSeq = [...seq('w', 4), ...seq('y', 11), ...seq('x', 8)];
+const subjects = [['Machines & Vibration', 28 + 12], ['Differential Equations', 28], ['Applied Thermo', 28]];
+const pages = ['dashboard', 'syllabus', 'tutor', 'formulas', 'practice', 'exam', 'results', 'progress', 'key', ...[...lessons, ...more].map((l) => 'lesson-' + l), ...[...lessons, ...notes, ...more, ...moreSeq].map((l) => 'tutor-' + l), ...['q', 'vq', 'dq', 'tq'].flatMap((x) => seq('practice-' + x, 6))];
+const SHOT = ['v4', 'w3', 'w4', 'd1', 'd2', 'd6', 'd10', 'd14', 'd15', 'd16', 'y10', 't1', 't2', 't3', 'g1', 'g2', 'c2', 'i1', 'h2', 'p2', 'x8'];
 
 // 1. every page, three widths, both themes: no errors, no sideways overflow, no broken maths
 for (const [w, dark] of [[360, true], [768, false], [1280, false]]) {
@@ -25,6 +28,8 @@ for (const [w, dark] of [[360, true], [768, false], [1280, false]]) {
     ok(r.over <= 0, `${w}px ${h} overflows by ${r.over}`); ok(!r.bad && r.h1 && !r.nan, `${w}px ${h} ${JSON.stringify(r)}`);
     if (['dashboard', 'lesson-r2', 'lesson-e2', 'practice-q6', 'formulas', 'syllabus'].includes(h)) await p.waitForTimeout(700), await p.screenshot({ path: `${shots}${h}-${w}.png`, fullPage: w !== 1280 ? false : h !== 'syllabus' && h !== 'formulas' });
   }
+  for (const [name, nf] of subjects) { await go(p, 'dashboard'); if (w < 1024) await btn(p, 'Menu').click(); await p.getByRole('button', { name, exact: true }).first().click(); await p.waitForTimeout(150); if (w < 1024 && await btn(p, 'Close').count()) await btn(p, 'Close').first().click();
+    for (const h of ['dashboard', 'syllabus', 'tutor', 'formulas', 'practice', 'exam', 'progress', 'key']) { await go(p, h); const r = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, bad: document.querySelectorAll('.katex-error').length, nan: /NaN|undefined/.test(document.body.innerText) })); ok(r.over <= 0 && !r.bad && !r.nan, `${w}px ${name} ${h} ${JSON.stringify(r)}`); if (h === 'formulas') ok((await p.getByTestId('formula').count()) === nf, `${name} formulas ${await p.getByTestId('formula').count()}`); if (h === 'dashboard' || h === 'exam' || h === 'practice') await p.waitForTimeout(500), await p.screenshot({ path: `${shots}${name.split(' ')[0]}-${h}-${w}.png` }); } }
   ok(!p.errs.length, `${w}px errors: ${p.errs.slice(0, 3)}`); await p.context().close();
 }
 
@@ -32,9 +37,9 @@ for (let k = 0; k < 4; k++) {
 if (!on(`tutor-${k}`)) continue;
 const p = await open(1280, 900);
 // 2. animation controls
-for (const l of [...lessons, ...notes].filter((_, i) => i % 4 === k)) {
+for (const l of [...lessons, ...notes, ...more, ...moreSeq].filter((_, i) => i % 4 === k)) {
   await go(p, 'tutor-' + l); const pl = p.getByTestId('player'), n = await pl.locator('[aria-label^="Step "]').count();
-  for (let i = 1; i <= n; i++) { await pl.locator(`[aria-label^="Step ${i}:"]`).click(); await p.waitForTimeout(40); ok((await pl.innerText()).includes(`Step ${i} of ${n}`), `tutor ${l} step ${i}`); if (l === 'r2' || l === 'e2' || l === 'f2' || ['r4', 'e4', 'n1', 'n2', 'n4', 'n5', 'n6', 'n7', 'n8', 'n10'].includes(l)) { await p.waitForTimeout(900); await pl.screenshot({ path: `${shots}seq-${l}-${String(i).padStart(2, '0')}.png` }); } }
+  for (let i = 1; i <= n; i++) { await pl.locator(`[aria-label^="Step ${i}:"]`).click(); await p.waitForTimeout(40); ok((await pl.innerText()).includes(`Step ${i} of ${n}`), `tutor ${l} step ${i}`); if (l === 'r2' || l === 'e2' || l === 'f2' || ['r4', 'e4', 'n1', 'n2', 'n4', 'n5', 'n6', 'n7', 'n8', 'n10'].includes(l) || (SHOT.includes(l) && (i === n || i === 2))) { await p.waitForTimeout(900); await pl.screenshot({ path: `${shots}seq-${l}-${String(i).padStart(2, '0')}.png` }); } }
 }
 ok(!p.errs.length, 'errors: ' + p.errs.slice(0, 3)); await p.context().close();
 }
@@ -63,10 +68,10 @@ await go(p, 'lesson-e4'); ok(await p.getByText('How to answer this in the exam')
 await go(p, 'syllabus'); await p.getByText('Flywheel, Exercise 2').click(); ok(await p.getByRole('link', { name: 'See it worked step by step' }).last().isVisible(), 'note answers'); await p.screenshot({ path: shots + 'syllabus-full.png', fullPage: true });
 await go(p, 'lesson-e2'); await p.locator('input[type=range]').first().fill('90'); ok(await p.getByText('1.5 mrω²').isVisible(), 'crank lab peak primary 1.5'); await btn(p, 'Turn the crank').click(); await p.waitForTimeout(300); await btn(p, 'Stop the crank').click();
 // 4. formulas
-await go(p, 'formulas'); const nF = await p.getByTestId('formula').count(); await p.getByRole('searchbox').fill('stroke'); const nS = await p.getByTestId('formula').count(); ok(nF === 28 && nS > 0 && nS < nF, `search ${nF} -> ${nS}`);
+await go(p, 'formulas'); const nF = await p.getByTestId('formula').count(); await p.getByRole('searchbox').fill('stroke'); const nS = await p.getByTestId('formula').count(); ok(nF === 40 && nS > 0 && nS < nF, `search ${nF} -> ${nS}`);
 await p.getByRole('searchbox').fill('zzz'); ok(await p.getByText('0 formulas').isVisible(), 'empty search'); await p.getByLabel('The question asks for').selectOption('size'); ok(await p.locator('ol a', { hasText: 'Solid-disc flywheel' }).isVisible(), 'guide');
 // 5. practice
-await go(p, 'key'); ok((await p.getByText('Locked.').count()) === 6, 'key locked'); await go(p, 'practice-q3');
+await go(p, 'key'); ok((await p.getByText('Locked.').count()) === 12, 'key locked'); await go(p, 'practice-q3');
 ok(!(await p.getByText('Worked solution').count()), 'solution hidden'); await btn(p, 'Hint').first().click(); ok(await p.getByText('The stroke is two crank radii.').isVisible(), 'hint'); await btn(p, 'Which formula?').first().click();
 await btn(p, 'Not sure how to start? Plan your answer').click(); ok(await p.getByText('First line to write').isVisible() && await p.getByText('Primary reverse,').isVisible(), 'plan'); await btn(p, 'Show the working, not the answer').first().click(); ok(await p.getByText('Work out the last value yourself.').isVisible(), 'working frame'); await p.waitForTimeout(400); await p.screenshot({ path: shots + 'help.png', fullPage: true });
 await btn(p, 'Submit answers').click(); ok(await p.getByRole('alert').isVisible() && !(await btn(p, 'Submit anyway').count()), 'blank submit refused');
@@ -76,11 +81,11 @@ ok((await p.getByTestId('score').innerText()) === '4 of 6 marks', 'score 4/6: ' 
 await p.waitForTimeout(600); await p.screenshot({ path: shots + 'feedback.png', fullPage: true });
 await btn(p, 'Show this step in the solution').click(); await p.waitForTimeout(500); ok((await p.getByTestId('player').innerText()).includes('Step 3 of 7'), 'jumps to step');
 await p.reload(); ok(await p.getByTestId('score').isVisible(), 'attempt survives reload');
-await btn(p, 'Try a similar question').click(); ok(await p.getByText('8-cylinder radial').isVisible() && !(await p.getByTestId('score').count()), 'similar question'); await go(p, 'key'); ok((await p.getByText('Locked.').count()) === 5, 'key unlocked');
+await btn(p, 'Try a similar question').click(); ok(await p.getByText('8-cylinder radial').isVisible() && !(await p.getByTestId('score').count()), 'similar question'); await go(p, 'key'); ok((await p.getByText('Locked.').count()) === 11, 'key unlocked');
 await go(p, 'practice-q2'); await p.getByRole('radio').nth(2).check(); await p.locator('#b').fill('E/(a'); ok(await p.getByText('A bracket is not closed.').isVisible(), 'expression error'); await p.locator('#b').fill('E/(a w^2)'); ok(await p.getByText('Reads as').isVisible(), 'preview'); await fill('c', '28.5', 'kg·m²'); await btn(p, 'Submit answers').click(); ok((await p.getByTestId('score').innerText()) === '5 of 5 marks', 'q2 full marks');
 await go(p, 'practice-q1'); await p.getByRole('radio', { name: '270°' }).check(); await p.getByRole('radio', { name: 'two, in different planes' }).check(); await p.locator('#c').fill('the forces are balanced'); await btn(p, 'Submit answers').click(); ok((await p.getByTestId('score').innerText()) === '2 of 4 marks', 'text marking'); await p.getByLabel(/Your mark/).selectOption('1'); ok((await p.getByTestId('score').innerText()) === '3 of 4 marks', 'manual mark'); await btn(p, 'Clear and retry').click(); ok(await btn(p, 'Submit answers').isVisible(), 'retry');
 // 6. exam
-await go(p, 'exam'); await p.getByLabel('Duration in minutes').fill('0'); ok(await btn(p, 'Start the test').isDisabled(), 'bad duration'); await p.getByLabel('Duration in minutes').fill('45'); await p.getByLabel(/Use new numbers/).uncheck(); await btn(p, 'Start the test').click();
+await go(p, 'exam'); await p.getByLabel(/Past-paper format/).check(); await p.getByLabel('Duration in minutes').fill('0'); ok(await btn(p, 'Start the test').isDisabled(), 'bad duration'); await p.getByLabel('Duration in minutes').fill('45'); await p.getByLabel(/Use new numbers/).uncheck(); await btn(p, 'Start the test').click();
 ok(/^4[45]:/.test(await p.getByRole('timer').innerText()), 'timer'); ok(!(await btn(p, 'Hint').count()), 'no hints in test');
 const A = { a: ['0.03617', 'kg·m'], b: ['192.5', '°'], c: ['0.892', 'kN'], d: ['1426', 'N'], e: ['243.5', 'N'], f: ['1670', 'N'], g: ['2808', 'rpm'] }; for (const k in A) await fill(k, ...A[k]);
 await btn(p, 'Flag for review').click(); await p.waitForTimeout(300); await p.screenshot({ path: shots + 'exam.png' }); await btn(p, 'Next').click();

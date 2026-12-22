@@ -3,7 +3,9 @@ import { mag, omega, staticReactions, ang } from '../engine/mechanics';
 import { num } from '../engine/format';
 import { flyScenes, radialScenes, shaftScenes, solveFly, solveRadial, solveShaft, solveV, vScenes, type FlyProblem, type RadialProblem, type ShaftProblem, type VProblem } from './solvers';
 import { INLINE_MAIN, NOTE_SEQUENCES } from './noteExamples';
-import type { Sequence, ShaftPlane } from './types';
+import { PACKS } from './packs';
+import { subjectOf } from './lessons';
+import type { Sequence, ShaftPlane, SubjectId } from './types';
 
 export const P2021Q1: ShaftProblem = {
   rows: [{ id: 'B', x: 0.2, m: -0.3, r: 0.2, ang: 90 }, { id: 'C', x: 0.4, m: 0.2, r: 0.2, ang: 180 }, { id: 'D', x: 0.6, m: 0.1, r: 0.2, ang: 90 }],
@@ -89,5 +91,6 @@ const MAIN: Sequence[] = [
   { id: 'seq-f3', title: 'Punching press: from production rate to disc size', lesson: 'f3', formulas: ['rate', 'mean-torque', 'energy-fluct', 'inertia', 'machine-inertia', 'disc'], source: '2022/23 Sem 1, Q3(i)–(ii)', problem: 'A press at 500 rpm punches 5538 holes per hour. It needs 60 N·m for $t$ s, a ramp from 60 to 120 N·m over 0.2 s, 25 N·m for 0.1 s and −15 N·m for 0.2 s. The moving parts already have 1.52 kg·m². With $\\alpha = 0.05$, density 8200 kg/m³ and $r/t = 4$, find the flywheel inertia and size.', scenes: flyScenes(P22231Q3), answer: `$I_{flywheel} = ${num(sG.If)}$ kg·m², $r = ${num(sG.r)}$ m, $t = ${num(sG.t)}$ m.` },
 ];
 MAIN.splice(MAIN.findIndex((s) => s.id === 'seq-e1') + 1, 0, INLINE_MAIN);
-export const SEQUENCES: Sequence[] = [...MAIN, ...NOTE_SEQUENCES];
+export const SEQUENCES: Sequence[] = [...MAIN, ...NOTE_SEQUENCES, ...PACKS.flatMap((p) => p.sequences)];
+export const sequencesIn = (s: SubjectId) => SEQUENCES.filter((x) => subjectOf(x.lesson) === s);
 export const sequence = (id: string) => SEQUENCES.find((s) => s.id === id)!;

@@ -1,17 +1,17 @@
 import { useSyncExternalStore } from 'react';
 import type { Answers, PartResult } from '../engine/marking';
-import type { LessonId } from '../content/types';
+import type { LessonId, SubjectId } from '../content/types';
 
 export interface Attempt { q: string; v: number; at: number; got: number; total: number; answers: Answers; parts: PartResult[] }
 export interface ExamItem { q: string; v: number }
 export interface LiveExam { id: string; mode: string; startedAt: number; endsAt: number; minutes: number; items: ExamItem[]; answers: Record<string, Answers>; flags: string[]; at: number }
 export interface ExamReport { id: string; mode: string; startedAt: number; usedSec: number; minutes: number; items: (ExamItem & { answers: Answers; parts: PartResult[] })[] }
 export interface State {
-  dark: boolean; level: 'beginner' | 'engineering'; read: Partial<Record<LessonId, number>>; checks: Record<string, boolean>; watched: Record<string, number>;
+  subject: SubjectId; dark: boolean; level: 'beginner' | 'engineering'; read: Partial<Record<LessonId, number>>; checks: Record<string, boolean>; watched: Record<string, number>;
   variant: Record<string, number>; drafts: Record<string, Answers>; practice: Attempt[]; live: LiveExam | null; exams: ExamReport[];
 }
 const KEY = 'smart-test:semm2223-t2:v1';
-const blank: State = { dark: false, level: 'beginner', read: {}, checks: {}, watched: {}, variant: {}, drafts: {}, practice: [], live: null, exams: [] };
+const blank: State = { subject: 'mech', dark: false, level: 'beginner', read: {}, checks: {}, watched: {}, variant: {}, drafts: {}, practice: [], live: null, exams: [] };
 function load(): State {
   const dark = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s && typeof s === 'object' ? { ...blank, dark, ...s } : { ...blank, dark }; } catch { return { ...blank, dark }; }
@@ -25,5 +25,5 @@ export function set(patch: Partial<State> | ((s: State) => Partial<State>)) {
   subs.forEach((f) => f());
 }
 export const get = () => state;
-export const reset = () => set({ ...blank, dark: state.dark, level: state.level });
+export const reset = () => set({ ...blank, subject: state.subject, dark: state.dark, level: state.level });
 export const useStore = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, get);

@@ -5,7 +5,7 @@ React, TypeScript, Vite and Tailwind. No server, no account, no network request 
 | Folder | Holds |
 |---|---|
 | `src/engine/` | Mechanics calculations, units, number formatting, expression parser, marking. No React. |
-| `src/content/` | Lessons, formulas, animations, questions, source audit. Types in `types.ts`. Exam methods and question plans are in `methods.ts`, lecture-note examples in `noteExamples.ts`. |
+| `src/content/` | Lessons, formulas, animations, questions, source audit. Types in `types.ts`. Exam methods and question plans are in `methods.ts`, lecture-note examples in `noteExamples.ts`. Later material is in packs (below). |
 | `src/components/` | Animation player, SVG drawings, labs, answer inputs |
 | `src/pages/` | One file per screen |
 | `src/store/` | Saved progress and the statistics derived from it |
@@ -13,7 +13,7 @@ React, TypeScript, Vite and Tailwind. No server, no account, no network request 
 
 ## Decisions
 
-- **One HTML file.** `vite-plugin-singlefile` puts everything in one page, so a student can double-click it. The cost is a file of about 2.5 MB.
+- **One HTML file.** `vite-plugin-singlefile` puts everything in one page, so a student can double-click it. The cost is a file of about 2.8 MB.
 - **Hash routes.** They work when the page is opened from disk.
 - **Answers are calculated.** Question data goes through `engine/mechanics.ts`, which also feeds the solution and the animation, so they cannot disagree. Tests re-derive answers separately.
 - **Wrong answers are matched to known mistakes.** Each numeric part lists "traps": the value a common mistake produces and the reason. An unmatched answer gets the correct method without a guess at the cause.
@@ -23,12 +23,25 @@ React, TypeScript, Vite and Tailwind. No server, no account, no network request 
 - **Progress** is in `localStorage` under `smart-test:semm2223-t2:v1`. It stays in one browser and is not backed up.
 - **Animations** are step data (`Scene`) drawn by one SVG player, so a new example needs no new animation code. Reduced-motion settings are respected.
 
+## Subjects and packs
+
+`src/content/subjects.ts` lists the subjects: their topics, sets of six questions and test papers. A **pack** (`Pack` in `types.ts`) holds everything for one block of material: topics, lessons, formulas, animations, questions, plans and source notes. `packs.ts` lists the packs, and the registries (`lessons.ts`, `formulas.ts` and so on) merge them with the original balancing content.
+
+| Pack | Files | Calculations |
+|---|---|---|
+| Free vibration | `vib.ts` | `vibSolver.ts` |
+| Differential Equations | `de.ts`, `deLessons.ts` | in `de.ts` |
+| Applied Thermodynamics | `thermo.ts`, `thLessons.ts` | `thSolver.ts` |
+
+`kit.ts` has short builders shared by the packs. Graphs, levers, spring-mass drawings and plant diagrams are drawn from data by `components/Visuals2.tsx`.
+
 ## Adding material
 
-New PDFs are not read automatically: there is no AI service in the app. A person (or a coding assistant) adds the content.
+New files are not read automatically: there is no AI service in the app. A person (or a coding assistant) adds the content.
 
-1. Put the PDF in `reference/` (ignored by Git).
-2. Add its questions to `PAST` in `src/content/sources.ts` and a numerical check in `tests/sources.test.ts`.
-3. Add formulas to `formulas.ts`, a lesson to `lessons.ts` and an animation to `sequences.ts`. A new lesson or topic id also goes in `types.ts`.
-4. For a question, write a factory in `questions.ts`. It takes a version number and returns the statement, parts, traps and solution.
-5. Run `npm test`, `npm run build` and `npm run test:e2e`, then `npm run standalone`.
+1. Put the file in `reference/` (ignored by Git).
+2. Copy the structure of `vib.ts`, the smallest pack. Add your pack to `PACKS` in `packs.ts`.
+3. Add its topics and questions to a subject in `subjects.ts`. For a new subject, also add its id to `SubjectId` in `types.ts` and an entry to `SOURCES` in `sources.ts`.
+4. A question is a factory: it takes a version number and returns the statement, parts, traps and solution. Take every answer from the solver, not from typing.
+5. Add a test file that checks your solver against the printed answers. The shared tests check marking, links and formula display for every pack.
+6. Run `npm test`, `npm run build` and `npm run test:e2e`, then `npm run standalone`.

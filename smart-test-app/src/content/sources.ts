@@ -1,6 +1,5 @@
-import type { Rich, TopicId } from './types';
-
-export const COURSE = { code: 'SEMM2223 / SKMM2223', name: 'Mechanics of Machines & Vibration', test: 'Test 2', duration: 90, marksPerQuestion: 15, questions: 3 };
+import { DE, TH, VIB } from './packs';
+import type { Issue, NoteAnswer, Rich, SubjectId, TopicId } from './types';
 
 /** Results printed in the answer schemes vs. an independent recalculation (see tests/sources.test.ts). */
 export interface PastQuestion { paper: string; q: string; topic: TopicId; asks: string; scheme: string; recalculated: string; status: 'match' | 'corrected' | 'note'; note?: Rich }
@@ -23,7 +22,7 @@ export const PAST: PastQuestion[] = [
 ];
 
 /** Slips found in the lecture slides when every worked example was recalculated (tests/notes.test.ts). */
-export const NOTE_ISSUES: { where: string; slide: string; correct: string; why: Rich }[] = [
+export const NOTE_ISSUES: Issue[] = [
   { where: 'Chapter 5, Example 1(b): dynamic force at X', slide: '595 N at 74.4°', correct: '512.1 N at 88.8°', why: 'The slide **adds** $(mr)_Y$ when it finds $(mr)_X$. The two bearings share the load, so Y must be **subtracted**. Quick check: the total of the loads is only 0.557 kg·m, so 0.603 at one bearing is impossible with both loads between the bearings. The lecturer’s own “Final question” (15.95 N at 315°) and all the past-paper schemes agree with subtracting.' },
   { where: 'Chapter 5, Example 1(b): static and maximum force', slide: 'R_X 26.98 N, R_Y 12.26 N; maximum 622 N and 93.3 N', correct: 'R_X 18.39 N, R_Y 11.04 N; maximum 530.5 N and 91.9 N', why: 'The free-body diagram uses 3g at A, but the question says 2 kg.' },
   { where: 'Chapter 6, in-line Example 3: primary couple', slide: '0.002 kg·m², 87.73 N·m', correct: '0.003464 kg·m², 152 N·m', why: 'The vertical sum is $-0.005 + 0.001\\cos60^\\circ + 0.003\\cos60^\\circ = -0.003$. The slide writes $-0.001$. The diagrams and the rest of the method are right.' },
@@ -33,7 +32,7 @@ export const NOTE_ISSUES: { where: string; slide: string; correct: string; why: 
   { where: 'Flywheel notes, Question 3(ii)', slide: 'Asks for the coefficient of fluctuation of energy, answers 0.127', correct: 'α = 0.127 is the speed coefficient; β = 0.47', why: 'Energy swing $40\\omega$ over work per cycle $50 \\times 1.7\\omega = 85\\omega$ gives $\\beta = 0.47$.' },
 ];
 /** Answers to exercises that the slides leave unanswered. */
-export const NOTE_ANSWERS: { where: string; answer: Rich; seq?: string }[] = [
+export const NOTE_ANSWERS: NoteAnswer[] = [
   { where: 'Chapter 5, Example 2', answer: '(a) $m_C = 3.20$ kg at 128.7°, $m_D = 2.50$ kg at 323.1°. (b) On the bearings, X 39.8 N at 299.7° and Y 24.7 N at 216.9°. (c) Zero. Angles use the slide’s axes: 0° at the top, clockwise.' },
   { where: 'Chapter 5, Example 3', answer: '$m_L = 0.142$ kg at 73.0°, $m_R = 0.110$ kg at 11.3°.', seq: 'n3' },
   { where: 'Chapter 5, Final question', answer: '(a) $m_C = 0.101$ kg at 108.4°, $m_E = 0.113$ kg at 351.9°. (b) $m_B = 0.20$ kg, removed at 90°.', seq: 'n4' },
@@ -45,9 +44,18 @@ export const NOTE_ANSWERS: { where: string; answer: Rich; seq?: string }[] = [
 ];
 
 export const MISSING: Rich[] = [
-  'No official course outline was supplied. The topics come from four past papers and three sets of lecture notes (rotors, reciprocating masses, flywheels).',
+  'The 2026/27 outline gives Test 2 as 15% in 1½ hours, but the supplied files do not state which weeks it covers. You told the app that vibration is included, so it is here as a full topic.',
   'No formula sheet was supplied. Formulas come from the worked schemes and lecture notes; the few standard results added to explain them are labelled “supporting theory”.',
-  'The notes state two learning outcomes, CLO3 and CLO4, but no topic weightings. Each paper has three 15-mark questions, one per topic, in 90 minutes (the online 2021/22 test ran longer).',
-  'The course title includes vibration, but neither the papers nor these notes cover it, so it is not taught here.',
-  'In-line engines are in the lecture notes but in none of the four past papers. They have a lesson and two animations, but are not in the six practice questions or the test simulator.',
+  'None of the four supplied Test 2 papers contains a vibration question. Set V is therefore modelled on Questions 4 and 5 in the vibration notes and on the past examination question printed there.',
+  'In-line engines are in the lecture notes but in none of the four past papers. They have a lesson and two animations, but are not in the practice questions.',
+  'Gear trains, epicyclic gears and gyroscopes were in the same folder. The outline places them in Test 1, so they are not taught in this app.',
+  ...VIB.missing,
 ];
+
+export interface Sources { past: PastQuestion[]; issues: Issue[]; answers: NoteAnswer[]; missing: Rich[] }
+/** What the syllabus page shows for each subject. */
+export const SOURCES: Record<SubjectId, Sources> = {
+  mech: { past: PAST, issues: [...NOTE_ISSUES, ...VIB.issues], answers: [...NOTE_ANSWERS, ...VIB.answers], missing: MISSING },
+  de: { past: [], issues: DE.issues, answers: DE.answers, missing: DE.missing },
+  thermo: { past: [], issues: TH.issues, answers: TH.answers, missing: TH.missing },
+};
