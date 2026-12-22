@@ -1,0 +1,40 @@
+import { LESSONS, TOPICS } from '../content/lessons';
+import { QUESTIONS, getQuestion } from '../content/questions';
+import type { LessonId, TopicId } from '../content/types';
+import type { PartResult } from '../engine/marking';
+import type { State } from './store';
+
+export interface LessonStat { id: LessonId; read: boolean; practised: boolean; got: number; total: number; pct: number | null }
+export const PASS = 0.7;
+/** Recent evidence per lesson: the latest 6 marked parts from practice and exams together. */
+export function lessonStats(s: State): Record<LessonId, LessonStat> {
+  const ev: { at: number; p: PartResult }[] = [...s.practice.flatMap((a) => a.parts.map((p) => ({ at: a.at, p }))), ...s.exams.flatMap((e) => e.items.flatMap((i) => i.parts.map((p) => ({ at: e.startedAt + e.usedSec * 1000, p }))))].sort((a, b) => b.at - a.at);
+  return Object.fromEntries(LESSONS.map((l) => {
+    const mine = ev.filter((x) => x.p.lesson === l.id).slice(0, 6), got = mine.reduce((a, x) => a + x.p.got, 0), total = mine.reduce((a, x) => a + x.p.marks, 0);
+    const checked = l.checks.every((_, i) => s.checks[`${l.id}:${i}`]);
+    return [l.id, { id: l.id, read: !!s.read[l.id], practised: total > 0 || checked, got, total, pct: total ? got / total : null }];
+  })) as Record<LessonId, LessonStat>;
+}
+export function groupStats(parts: PartResult[], by: 'lesson' | 'topic') {
+  const m = new Map<string, { got: number; total: number }>();
+  for (const p of parts) { const k = by === 'lesson' ? p.lesson : TOPICS.find((t) => t.lessons.includes(p.lesson as LessonId))!.id; const c = m.get(k) ?? { got: 0, total: 0 }; c.got += p.got; c.total += p.marks; m.set(k, c); }
+  return m;
+}
+/** Weak lessons first (lowest score first, but never before a weak prerequisite), then unread lessons in teaching order. */
+export function revisionPlan(st: Record<LessonId, LessonStat>): { id: LessonId; why: string }[] {
+  const weak = LESSONS.filter((l) => st[l.id].pct !== null && st[l.id].pct! < PASS).sort((a, b) => st[a.id].pct! - st[b.id].pct!);
+  const out: { id: LessonId; why: string }[] = [];
+  const add = (id: LessonId) => {
+    if (out.some((o) => o.id === id)) return;
+    const l = LESSONS.find((x) => x.id === id)!;
+    l.prerequisites.filter((p) => weak.some((w) => w.id === p)).forEach(add);
+    out.push({ id, why: `${Math.round(st[id].pct! * 100)}% on recent questions` });
+  };
+  weak.forEach((l) => add(l.id));
+  LESSONS.filter((l) => !st[l.id].read && !out.some((o) => o.id === l.id)).forEach((l) => out.push({ id: l.id, why: 'Not studied yet' }));
+  return out;
+}
+export const questionFor = (id: LessonId) => QUESTIONS.map((d) => getQuestion(d.id)).filter((q) => q.parts.some((p) => p.lesson === id)).sort((a, b) => b.parts.filter((p) => p.lesson === id).length - a.parts.filter((p) => p.lesson === id).length)[0];
+export const topicPct = (id: TopicId, st: Record<LessonId, LessonStat>) => { const ls = TOPICS.find((t) => t.id === id)!.lessons.map((l) => st[l]); const total = ls.reduce((a, l) => a + l.total, 0); return total ? ls.reduce((a, l) => a + l.got, 0) / total : null; };
+/** Coverage: half for reading, half for practising, averaged over lessons. */
+export const coverage = (ids: LessonId[], st: Record<LessonId, LessonStat>) => ids.reduce((a, i) => a + (st[i].read ? 0.5 : 0) + (st[i].practised ? 0.5 : 0), 0) / ids.length;

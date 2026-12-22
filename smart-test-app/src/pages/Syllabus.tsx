@@ -1,0 +1,33 @@
+import { useState } from 'react';
+import { LESSONS, TOPICS, lesson } from '../content/lessons';
+import { formula } from '../content/formulas';
+import { MISSING, PAST } from '../content/sources';
+import { Bar, Bullets, H1, H2, Panel, Rich, Segmented, Tag, pct } from '../components/ui';
+import { coverage, lessonStats } from '../store/stats';
+import { useStore } from '../store/store';
+import type { LessonId, TopicId } from '../content/types';
+
+export function Syllabus() {
+  const s = useStore(), st = lessonStats(s), [open, setOpen] = useState<LessonId | null>(null), [filter, setFilter] = useState<'all' | TopicId>('all');
+  return <>
+    <H1 sub="Every topic below was taken from the past Test 2 papers and schemes you supplied. Open a row for its objectives and formulas.">Syllabus explorer</H1>
+    <Panel className="mb-8"><H2>Coverage</H2><p className="mb-4 text-soft">Studied means you marked the lesson as read. Practised means you have answered marked questions on it, or both of its quick checks.</p>
+      <div className="grid gap-5 md:grid-cols-3">{TOPICS.map((t) => <div key={t.id}><div className="mb-1 flex justify-between gap-2 font-semibold"><span>{t.title}</span><span>{pct(coverage(t.lessons, st))}</span></div><Bar v={coverage(t.lessons, st)} label={t.title} /><p className="mt-2 text-sm text-soft">{t.lessons.filter((i) => st[i].read).length} studied, {t.lessons.filter((i) => st[i].practised).length} practised, of {t.lessons.length}</p></div>)}</div>
+      <p className="mt-4">Overall: <strong>{pct(coverage(LESSONS.map((l) => l.id), st))}</strong></p></Panel>
+    <div className="mb-6"><Segmented label="Filter by topic" value={filter} onChange={setFilter} options={[{ v: 'all', t: 'All' }, { v: 'rotating', t: 'Rotating' }, { v: 'reciprocating', t: 'Engines' }, { v: 'flywheel', t: 'Flywheels' }]} /></div>
+    {TOPICS.filter((t) => filter === 'all' || t.id === filter).map((t) => <section key={t.id} className="mb-9">
+      <H2>{t.title}</H2><p className="mb-1 max-w-[70ch]"><Rich t={t.summary} /></p><p className="mb-3 text-sm text-soft">{t.pattern} Maths you need: {t.skills.join(', ').toLowerCase()}.</p>
+      <ul className="divide-y divide-line border-y border-line">{t.lessons.map((id) => { const l = lesson(id), o = open === id; return <li key={id}>
+        <button aria-expanded={o} onClick={() => setOpen(o ? null : id)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 py-3 text-left hover:text-act"><span className="min-w-0 flex-1 basis-60 text-lg font-semibold">{l.title}</span><Tag>{l.difficulty}</Tag>{st[id].read && <Tag tone="an">Studied</Tag>}{st[id].practised && <Tag tone="act">{st[id].pct !== null ? `Practised ${pct(st[id].pct!)}` : 'Practised'}</Tag>}<span aria-hidden className="w-5 text-center text-xl">{o ? '−' : '+'}</span></button>
+        {o && <div className="line-in grid gap-6 pb-6 md:grid-cols-3">
+          <div><h3 className="mb-2">You should be able to</h3><Bullets items={l.objectives} /></div>
+          <div><h3 className="mb-2">Subtopics</h3><Bullets items={l.subtopics} /><p className="mt-3 text-sm text-soft">Source: {l.source}</p></div>
+          <div><h3 className="mb-2">Formulas</h3><ul className="space-y-1">{l.formulas.map((f) => <li key={f}><a className="prose-link" href={`#formula-${f}`}>{formula(f).name}</a></li>)}</ul></div>
+          <div className="flex flex-wrap gap-3 md:col-span-3"><a className="btn btn-main" href={`#lesson-${id}`}>Open lesson</a><a className="btn" href={`#tutor-${id}`}>Watch the worked example</a></div>
+        </div>}</li>; })}</ul>
+    </section>)}
+    <section className="mb-9"><H2>Past papers, checked</H2><p className="mb-4 max-w-[72ch]">Every numerical answer in the schemes was recalculated separately. Four schemes contain a slip that affects an answer, and one question is ambiguous. They are flagged here so you do not learn the wrong value.</p>
+      <ul className="divide-y divide-line border-y border-line">{PAST.map((p) => <li key={p.paper + p.q} className="grid gap-x-6 gap-y-1 py-4 md:grid-cols-[170px_1fr]"><div><div className="font-semibold">{p.paper} {p.q}</div><Tag tone={p.status === 'match' ? 'an' : 'un'}>{p.status === 'match' ? 'Agrees' : p.status === 'corrected' ? 'Correction' : 'Ask lecturer'}</Tag></div><div><p className="font-medium">{p.asks}</p><p className="text-soft">Scheme: {p.scheme}</p><p className="text-soft">Recalculated: {p.recalculated}</p>{p.note && <p className="mt-1"><Rich t={p.note} /></p>}</div></li>)}</ul></section>
+    <Panel><H2>What the files do not say</H2><Bullets items={MISSING} /></Panel>
+  </>;
+}
