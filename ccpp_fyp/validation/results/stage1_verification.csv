@@ -1,0 +1,42 @@
+group,quantity,unit,reference,calculated,error_pct,tolerance_pct,passed,source,source_status
+Water properties (IF97),"h at 300 K, 3 MPa",kJ/kg,115.331273,115.331273,0.0000,1e-05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IF97),"h at 700 K, 30 MPa",kJ/kg,2631.49474,2631.49474,0.0000,1e-05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IF97),"s at 700 K, 0.0035 MPa",kJ/(kg K),10.1749996,10.1749996,-0.0000,1e-05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IF97),Psat at 500 K,MPa,2.63889776,2.63889776,-0.0000,1e-05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IF97),Tsat at 10 MPa,K,584.149488,584.149488,-0.0000,1e-05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IAPWS-95),"h at 300 K, 3 MPa",kJ/kg,115.331273,115.320803,-0.0091,0.05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IAPWS-95),"h at 700 K, 30 MPa",kJ/kg,2631.49474,2631.43982,-0.0021,0.05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IAPWS-95),"s at 700 K, 0.0035 MPa",kJ/(kg K),10.1749996,10.175044,0.0004,0.05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IAPWS-95),Psat at 500 K,MPa,2.63889776,2.63919587,0.0113,0.05,True,"IAPWS-IF97 release, verification tables",confirmed
+Water properties (IAPWS-95),Tsat at 10 MPa,K,584.149488,584.147147,-0.0004,0.05,True,"IAPWS-IF97 release, verification tables",confirmed
+Gas properties (NASA TM-4513),cp of N2 at 300 K,kJ/(kg K),1.03971914,1.03969483,-0.0023,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of N2 at 800 K,kJ/(kg K),1.12211364,1.1219108,-0.0181,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of N2 at 1500 K,kJ/(kg K),1.24387414,1.24106967,-0.2255,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of O2 at 300 K,kJ/(kg K),0.918316024,0.918411664,0.0104,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of O2 at 800 K,kJ/(kg K),1.05435228,1.05471624,0.0345,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of O2 at 1500 K,kJ/(kg K),1.1427376,1.14089167,-0.1615,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of CO2 at 300 K,kJ/(kg K),0.845846011,0.845675297,-0.0202,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of CO2 at 800 K,kJ/(kg K),1.16883169,1.16861315,-0.0187,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of CO2 at 1500 K,kJ/(kg K),1.32641484,1.32300676,-0.2569,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of H2O at 300 K,kJ/(kg K),1.86484159,1.86488644,0.0024,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of H2O at 800 K,kJ/(kg K),2.14936403,2.15000951,0.0300,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of H2O at 1500 K,kJ/(kg K),2.61388635,2.62741832,0.5177,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of Ar at 300 K,kJ/(kg K),0.520333308,0.520330343,-0.0006,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of Ar at 800 K,kJ/(kg K),0.520333308,0.520330343,-0.0006,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Gas properties (NASA TM-4513),cp of Ar at 1500 K,kJ/(kg K),0.520333308,0.520330343,-0.0006,1.0,True,CoolProp ideal-gas cp0 (separate equation of state),cross-check
+Combustion,LHV of CH4 at 25 degC,kJ/mol,802.6,802.557426,-0.0053,0.2,True,ISO 6976,to confirm
+Combustion,LHV of C2H6 at 25 degC,kJ/mol,1428.64,1428.63831,-0.0001,0.2,True,ISO 6976,to confirm
+Combustion,LHV of C3H8 at 25 degC,kJ/mol,2043.11,2043.14236,0.0016,0.2,True,ISO 6976,to confirm
+Brayton cycle,"Ideal efficiency, argon (constant cp), r = 8",-,0.564724718,0.564724718,0.0000,1e-06,True,"Closed form 1 - r^(-(g-1)/g), g = 5/3",cross-check
+Brayton cycle,Ex. 9-5 ideal efficiency,-,0.426,0.425495138,-0.1185,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",confirmed
+Brayton cycle,Ex. 9-5 back-work ratio,-,0.403,0.402532576,-0.1160,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",confirmed
+Brayton cycle,Ex. 9-6 actual efficiency,-,0.266,0.26607175,0.0270,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",confirmed
+Brayton cycle,Ex. 9-6 back-work ratio,-,0.592,0.591959671,-0.0068,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",confirmed
+Rankine cycle,"Ex. 10-1, 3 MPa / 350 degC / 75 kPa",-,0.26,0.260211107,0.0812,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",confirmed
+Rankine cycle,"Ex. 10-3a, 3 MPa / 350 degC / 10 kPa",-,0.334,0.334434978,0.1302,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",confirmed
+Rankine cycle,"Ex. 10-3b, 3 MPa / 600 degC / 10 kPa",-,0.373,0.372598429,-0.1077,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",confirmed
+Combined cycle,Ex. 10-9 steam/gas mass ratio,-,0.131,0.131075594,0.0577,0.8,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",to confirm
+Combined cycle,Ex. 10-9 combined efficiency,-,0.487,0.486919544,-0.0165,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",to confirm
+Fluid flow,"Friction factor, Re = 1e6, e/D = 1e-4",-,0.0133261595,0.0134414377,0.8651,2.0,True,Haaland explicit equation (accurate to about 2 %),cross-check
+Published GT rating,Efficiency implied by first law,%,37.7,37.7822316,0.2181,1.5,True,"Siemens Energy SGT-800 data, 47.5 MW version (seen only as search excerpts)",to confirm
+Plant heat balance,Sum of all energy outflows,MW,125.720472,125.720472,-0.0000,1e-06,True,First law: equals fuel energy input,cross-check

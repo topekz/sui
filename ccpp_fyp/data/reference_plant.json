@@ -1,0 +1,368 @@
+{
+  "description": "Generic 1x1 single-pressure combined cycle. NOT data from any real power station.",
+  "sources": {
+    "S1": "Siemens Energy, SGT-800 poster, 2023-01-27, https://assets.siemens-energy.com/dam/78ead0ce-b5b2-4bc1-9caa-b05d00e5ba7c/Poster-SGT-800-ENG-230127-pdf_Original%20file.pdf"
+  },
+  "parameters": {
+    "site.T_ambient": {
+      "value": 15,
+      "unit": "degC",
+      "min": -10,
+      "max": 45,
+      "kind": "standard",
+      "description": "Ambient air temperature",
+      "basis": "ISO 2314 / ISO 3977-2 reference condition"
+    },
+    "site.P_ambient": {
+      "value": 101.325,
+      "unit": "kPa",
+      "min": 80,
+      "max": 105,
+      "kind": "standard",
+      "description": "Ambient pressure",
+      "basis": "ISO 2314 / ISO 3977-2 reference condition"
+    },
+    "site.relative_humidity": {
+      "value": 60,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "kind": "standard",
+      "description": "Relative humidity",
+      "basis": "ISO 2314 / ISO 3977-2 reference condition"
+    },
+    "fuel.x_CH4": {
+      "value": 93,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "kind": "assumption",
+      "description": "CH4 mole fraction (fractions are normalised)",
+      "basis": "Representative pipeline natural gas; replace with a site gas analysis when available"
+    },
+    "fuel.x_C2H6": {
+      "value": 4,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "kind": "assumption",
+      "description": "C2H6 mole fraction (fractions are normalised)",
+      "basis": "Representative pipeline natural gas; replace with a site gas analysis when available"
+    },
+    "fuel.x_C3H8": {
+      "value": 1,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "kind": "assumption",
+      "description": "C3H8 mole fraction (fractions are normalised)",
+      "basis": "Representative pipeline natural gas; replace with a site gas analysis when available"
+    },
+    "fuel.x_CO2": {
+      "value": 1,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "kind": "assumption",
+      "description": "CO2 mole fraction (fractions are normalised)",
+      "basis": "Representative pipeline natural gas; replace with a site gas analysis when available"
+    },
+    "fuel.x_N2": {
+      "value": 1,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "kind": "assumption",
+      "description": "N2 mole fraction (fractions are normalised)",
+      "basis": "Representative pipeline natural gas; replace with a site gas analysis when available"
+    },
+    "fuel.T_supply": {
+      "value": 15,
+      "unit": "degC",
+      "min": 0,
+      "max": 200,
+      "kind": "assumption",
+      "description": "Fuel supply temperature",
+      "basis": "No fuel preheating; equals ISO ambient"
+    },
+    "gt.P_electric": {
+      "value": 47.5,
+      "unit": "MW",
+      "min": 1,
+      "max": 600,
+      "kind": "published",
+      "description": "Rated gross electrical output",
+      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF"
+    },
+    "gt.m_exhaust": {
+      "value": 132.8,
+      "unit": "kg/s",
+      "min": 5,
+      "max": 1200,
+      "kind": "published",
+      "description": "Rated exhaust mass flow",
+      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF"
+    },
+    "gt.T_exhaust": {
+      "value": 541,
+      "unit": "degC",
+      "min": 350,
+      "max": 700,
+      "kind": "published",
+      "description": "Rated exhaust temperature",
+      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF"
+    },
+    "gt.pressure_ratio": {
+      "value": 20.1,
+      "unit": "-",
+      "min": 3,
+      "max": 45,
+      "kind": "published",
+      "description": "Compressor pressure ratio",
+      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF. A secondary copy of another brochure shows 20.4"
+    },
+    "gt.eta_c": {
+      "value": 87,
+      "unit": "%",
+      "min": 60,
+      "max": 95,
+      "kind": "assumption",
+      "description": "Compressor isentropic efficiency",
+      "basis": "Typical of modern axial compressors at pressure ratio near 20; OEM value is not public"
+    },
+    "gt.eta_b": {
+      "value": 99.5,
+      "unit": "%",
+      "min": 90,
+      "max": 100,
+      "kind": "assumption",
+      "description": "Combustion efficiency",
+      "basis": "Lean gas combustors burn almost completely; allows for CO/UHC and casing loss"
+    },
+    "gt.cooling_fraction": {
+      "value": 0,
+      "unit": "%",
+      "min": 0,
+      "max": 30,
+      "kind": "assumption",
+      "description": "Cooling air bypassing the turbine without doing work, share of compressor flow",
+      "basis": "0 = ISO 2314 convention: T3 is the mixed turbine inlet temperature with all air through the combustor, so no cooling-air guess is needed. A bypass of 12 % would push the fitted turbine efficiency to an implausible 94.5 %. Does not affect the plant heat balance"
+    },
+    "gt.dp_inlet": {
+      "value": 10,
+      "unit": "mbar",
+      "min": 0,
+      "max": 40,
+      "kind": "assumption",
+      "description": "Intake and filter pressure loss",
+      "basis": "Typical clean filter-house loss"
+    },
+    "gt.dp_combustor": {
+      "value": 4,
+      "unit": "%",
+      "min": 0,
+      "max": 10,
+      "kind": "assumption",
+      "description": "Combustor pressure loss",
+      "basis": "Typical 3-5 % of compressor discharge pressure"
+    },
+    "gt.dp_exhaust": {
+      "value": 30,
+      "unit": "mbar",
+      "min": 0,
+      "max": 80,
+      "kind": "assumption",
+      "description": "HRSG and duct back-pressure",
+      "basis": "Typical 25-35 mbar for an unfired HRSG. The published rating may use lower losses"
+    },
+    "gt.eta_mech": {
+      "value": 99,
+      "unit": "%",
+      "min": 90,
+      "max": 100,
+      "kind": "assumption",
+      "description": "GT mechanical and gearbox efficiency",
+      "basis": "Typical of a geared package"
+    },
+    "gt.eta_gen": {
+      "value": 98.5,
+      "unit": "%",
+      "min": 90,
+      "max": 100,
+      "kind": "assumption",
+      "description": "GT generator efficiency",
+      "basis": "Typical of a 50-60 MVA air-cooled generator"
+    },
+    "steam.P_main": {
+      "value": 80,
+      "unit": "bar",
+      "min": 10,
+      "max": 160,
+      "kind": "assumption",
+      "description": "Main steam pressure at turbine inlet (absolute)",
+      "basis": "Common level for single-pressure units of this size; study variable in Experiment 3"
+    },
+    "steam.T_main": {
+      "value": 510,
+      "unit": "degC",
+      "min": 200,
+      "max": 600,
+      "kind": "assumption",
+      "description": "Main steam temperature",
+      "basis": "About 30 K below GT exhaust temperature"
+    },
+    "hrsg.pinch": {
+      "value": 10,
+      "unit": "K",
+      "min": 2,
+      "max": 50,
+      "kind": "assumption",
+      "description": "Evaporator pinch",
+      "basis": "Economic range is roughly 8-15 K for unfired units"
+    },
+    "hrsg.approach": {
+      "value": 6,
+      "unit": "K",
+      "min": 0,
+      "max": 40,
+      "kind": "assumption",
+      "description": "Economizer approach",
+      "basis": "Typical 5-12 K, avoids steaming in the economizer"
+    },
+    "hrsg.casing_loss": {
+      "value": 0.5,
+      "unit": "%",
+      "min": 0,
+      "max": 5,
+      "kind": "assumption",
+      "description": "Casing heat loss, share of gas-side duty",
+      "basis": "Typical for an insulated casing"
+    },
+    "hrsg.blowdown": {
+      "value": 1,
+      "unit": "%",
+      "min": 0,
+      "max": 5,
+      "kind": "assumption",
+      "description": "Continuous blowdown, share of steam flow",
+      "basis": "Typical with demineralised make-up"
+    },
+    "hrsg.dp_superheater": {
+      "value": 5,
+      "unit": "%",
+      "min": 0,
+      "max": 15,
+      "kind": "assumption",
+      "description": "Drum to turbine inlet pressure loss, share of main steam pressure",
+      "basis": "Typical superheater plus main steam line"
+    },
+    "hrsg.dp_economizer": {
+      "value": 10,
+      "unit": "%",
+      "min": 0,
+      "max": 50,
+      "kind": "assumption",
+      "description": "Feed pump discharge over drum pressure",
+      "basis": "Economizer, piping and feed control valve"
+    },
+    "st.eta_s": {
+      "value": 86,
+      "unit": "%",
+      "min": 50,
+      "max": 95,
+      "kind": "assumption",
+      "description": "Steam turbine overall isentropic efficiency",
+      "basis": "Typical of 15-25 MW condensing units; wetness correction comes in Stage 2"
+    },
+    "st.eta_mech": {
+      "value": 99,
+      "unit": "%",
+      "min": 90,
+      "max": 100,
+      "kind": "assumption",
+      "description": "ST mechanical efficiency",
+      "basis": "Typical"
+    },
+    "st.eta_gen": {
+      "value": 98,
+      "unit": "%",
+      "min": 90,
+      "max": 100,
+      "kind": "assumption",
+      "description": "ST generator efficiency",
+      "basis": "Typical of a 20-25 MVA generator"
+    },
+    "dea.P": {
+      "value": 1.5,
+      "unit": "bar",
+      "min": 1.05,
+      "max": 10,
+      "kind": "assumption",
+      "description": "Deaerator pressure (absolute)",
+      "basis": "Slightly above atmospheric so non-condensables vent; gives feedwater near 111 degC"
+    },
+    "cw.T_inlet": {
+      "value": 20,
+      "unit": "degC",
+      "min": 2,
+      "max": 38,
+      "kind": "assumption",
+      "description": "Cooling water inlet temperature",
+      "basis": "Temperate-site value; study variable in Experiment 5 (use about 30 for tropical sites)"
+    },
+    "cw.rise": {
+      "value": 8,
+      "unit": "K",
+      "min": 3,
+      "max": 20,
+      "kind": "assumption",
+      "description": "Cooling water temperature rise",
+      "basis": "Typical 8-10 K"
+    },
+    "cw.dp": {
+      "value": 1.8,
+      "unit": "bar",
+      "min": 0.2,
+      "max": 6,
+      "kind": "assumption",
+      "description": "Cooling water circuit pressure loss",
+      "basis": "Condenser, piping and cooling-tower static lift"
+    },
+    "cw.P": {
+      "value": 3,
+      "unit": "bar",
+      "min": 1.1,
+      "max": 10,
+      "kind": "assumption",
+      "description": "Cooling water pressure for property evaluation (absolute)",
+      "basis": "Negligible influence on results"
+    },
+    "cond.ttd": {
+      "value": 4,
+      "unit": "K",
+      "min": 1,
+      "max": 20,
+      "kind": "assumption",
+      "description": "Condenser terminal temperature difference",
+      "basis": "Typical 3-5 K"
+    },
+    "pump.eta": {
+      "value": 78,
+      "unit": "%",
+      "min": 30,
+      "max": 92,
+      "kind": "assumption",
+      "description": "Pump isentropic efficiency",
+      "basis": "Typical multistage centrifugal pump"
+    },
+    "pump.eta_motor": {
+      "value": 95,
+      "unit": "%",
+      "min": 70,
+      "max": 99,
+      "kind": "assumption",
+      "description": "Pump motor efficiency",
+      "basis": "Typical large induction motor"
+    }
+  }
+}
