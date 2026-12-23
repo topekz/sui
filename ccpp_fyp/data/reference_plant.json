@@ -1,7 +1,8 @@
 {
   "description": "Generic 1x1 single-pressure combined cycle. NOT data from any real power station.",
   "sources": {
-    "S1": "Siemens Energy, SGT-800 poster, 2023-01-27, https://assets.siemens-energy.com/dam/78ead0ce-b5b2-4bc1-9caa-b05d00e5ba7c/Poster-SGT-800-ENG-230127-pdf_Original%20file.pdf"
+    "S1": "Siemens Energy, SGT-800 poster, 2023-01-27, https://assets.siemens-energy.com/dam/78ead0ce-b5b2-4bc1-9caa-b05d00e5ba7c/Poster-SGT-800-ENG-230127-pdf_Original%20file.pdf",
+    "S2": "Siemens Energy, Gas turbines at combined-cycle power plants, technical data 2025-01-21, https://assets.siemens-energy.com/dam/8224a82f-9ed8-475e-b946-b26c0169f8fd/brochure-combined-cycle-technical-Data-250121b-pdf_Original%20file.pdf"
   },
   "parameters": {
     "site.T_ambient": {
@@ -86,40 +87,40 @@
       "basis": "No fuel preheating; equals ISO ambient"
     },
     "gt.P_electric": {
-      "value": 47.5,
+      "value": 50,
       "unit": "MW",
       "min": 1,
       "max": 600,
       "kind": "published",
-      "description": "Rated gross electrical output",
-      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF"
+      "description": "Rated gross electrical output without duct losses",
+      "basis": "Siemens Energy SGT-800 poster, 50 MW version [S1]. ISO conditions, natural gas, no intake or exhaust loss"
     },
     "gt.m_exhaust": {
-      "value": 132.8,
+      "value": 124.7,
       "unit": "kg/s",
       "min": 5,
       "max": 1200,
       "kind": "published",
-      "description": "Rated exhaust mass flow",
-      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF"
+      "description": "Rated exhaust mass flow without duct losses",
+      "basis": "Siemens Energy SGT-800 poster, 50 MW version [S1]. ISO conditions, natural gas, no intake or exhaust loss"
     },
     "gt.T_exhaust": {
-      "value": 541,
+      "value": 560,
       "unit": "degC",
       "min": 350,
       "max": 700,
       "kind": "published",
-      "description": "Rated exhaust temperature",
-      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF"
+      "description": "Rated exhaust temperature without duct losses",
+      "basis": "Siemens Energy SGT-800 poster, 50 MW version [S1]. ISO conditions, natural gas, no intake or exhaust loss"
     },
     "gt.pressure_ratio": {
-      "value": 20.1,
+      "value": 19.8,
       "unit": "-",
       "min": 3,
       "max": 45,
       "kind": "published",
       "description": "Compressor pressure ratio",
-      "basis": "Siemens Energy SGT-800, 47.5 MW version [S1]; read from search excerpts only, confirm against the PDF. A secondary copy of another brochure shows 20.4"
+      "basis": "Siemens Energy SGT-800 poster, 50 MW version [S1]. ISO conditions, natural gas, no intake or exhaust loss"
     },
     "gt.eta_c": {
       "value": 87,
@@ -146,7 +147,7 @@
       "max": 30,
       "kind": "assumption",
       "description": "Cooling air bypassing the turbine without doing work, share of compressor flow",
-      "basis": "0 = ISO 2314 convention: T3 is the mixed turbine inlet temperature with all air through the combustor, so no cooling-air guess is needed. A bypass of 12 % would push the fitted turbine efficiency to an implausible 94.5 %. Does not affect the plant heat balance"
+      "basis": "0 = ISO 2314 convention: T3 is the mixed turbine inlet temperature with all air through the combustor, so no cooling-air guess is needed. A large bypass pushes the fitted turbine efficiency to implausible values; see MATHEMATICAL_MODEL.md. Little effect on the plant heat balance"
     },
     "gt.dp_inlet": {
       "value": 10,
@@ -155,7 +156,7 @@
       "max": 40,
       "kind": "assumption",
       "description": "Intake and filter pressure loss",
-      "basis": "Typical clean filter-house loss"
+      "basis": "Typical clean filter-house loss; applied after calibration to the loss-free rating"
     },
     "gt.dp_combustor": {
       "value": 4,
@@ -173,7 +174,7 @@
       "max": 80,
       "kind": "assumption",
       "description": "HRSG and duct back-pressure",
-      "basis": "Typical 25-35 mbar for an unfired HRSG. The published rating may use lower losses"
+      "basis": "Typical 25-35 mbar for an unfired HRSG; applied after calibration to the loss-free rating"
     },
     "gt.eta_mech": {
       "value": 99,
@@ -203,7 +204,7 @@
       "basis": "Common level for single-pressure units of this size; study variable in Experiment 3"
     },
     "steam.T_main": {
-      "value": 510,
+      "value": 530,
       "unit": "degC",
       "min": 200,
       "max": 600,

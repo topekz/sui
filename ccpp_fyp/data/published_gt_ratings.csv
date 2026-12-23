@@ -1,0 +1,6 @@
+power_MW,efficiency_pct,pressure_ratio,exhaust_flow_kg_s,exhaust_temp_C,note
+45,38.4,18.3,115.1,573.9,"Imperial page 1065 degF; metric page prints 547 degC, which contradicts it and violates the energy balance"
+50,39.4,19.8,124.7,560,
+56,39.5,22.0,137.7,564,
+57,40.1,22.0,136.6,565,
+62,41.1,21.1,135.5,596,

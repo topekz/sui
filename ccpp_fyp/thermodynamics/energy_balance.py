@@ -5,7 +5,7 @@ GT parameters) that the Stage 2 equipment models and Stage 3 dynamics start from
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from config import PlantConfig
 
@@ -56,8 +56,21 @@ def gt_inputs_from_config(c: PlantConfig) -> GasTurbineInputs:
         eta_mech=c["gt.eta_mech"], eta_gen=c["gt.eta_gen"])
 
 
+def installed_gt(c: PlantConfig) -> GasTurbineInputs:
+    """Calibrate at rating conditions, then apply the site duct losses.
+
+    Published ratings exclude intake and exhaust losses. The fitted T3 and
+    turbine efficiency are kept, and exhaust flow falls with compressor inlet
+    pressure (constant corrected flow and pressure ratio).
+    """
+    site = gt_inputs_from_config(c)
+    rated = calibrate_to_rating(replace(site, dp_inlet=0.0, dp_exhaust=0.0), c["gt.P_electric"], c["gt.T_exhaust"])
+    return replace(rated, dp_inlet=site.dp_inlet, dp_exhaust=site.dp_exhaust,
+                   m_exhaust=site.m_exhaust * (1 - site.dp_inlet / site.P_ambient))
+
+
 def design_plant(c: PlantConfig) -> PlantDesign:
-    gt_in = calibrate_to_rating(gt_inputs_from_config(c), c["gt.P_electric"], c["gt.T_exhaust"])
+    gt_in = installed_gt(c)
     gt = gas_turbine_cycle(gt_in)
 
     # Condenser: Psat at (cooling-water inlet + rise + terminal difference)

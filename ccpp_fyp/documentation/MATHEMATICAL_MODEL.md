@@ -41,17 +41,21 @@ This needs no pressure ratio, $T_3$, $\eta_c$ or $\eta_t$, so the resulting effi
 compared with the published one. $T_3$ then follows from the combustor balance and $\eta_t$ from the power. These two
 are **fitted**.
 
+Published ratings exclude intake and exhaust losses, so calibration sets both to zero. The site losses are applied
+afterwards with $T_3$, $\eta_t$ and pressure ratio unchanged and exhaust flow scaled by $P_1/P_a$. This lowers GT
+output from 50.0 to 48.6 MW and raises exhaust temperature from 560 to 567 degC.
+
 **Choice of T3 definition.** `gt.cooling_fraction` sends compressor air around the turbine without doing work. Its
 effect on the fitted values (compressor efficiency 87 %):
 
 | Bypass | T3, degC | Fitted turbine efficiency | GT efficiency | Plant net efficiency |
 |---:|---:|---:|---:|---:|
-| 0 % | 1199 | 89.0 % | 37.78 % | 51.62 % |
-| 5 % | 1233 | 91.2 % | 37.78 % | 51.62 % |
-| 12 % | 1288 | 94.5 % | 37.78 % | 51.62 % |
+| 0 % | 1245 | 89.8 % | 38.75 % | 53.17 % |
+| 5 % | 1282 | 91.9 % | 38.75 % | 53.17 % |
+| 12 % | 1339 | 95.2 % | 38.75 % | 53.17 % |
 
-94.5 % is not realistic, because real cooling air does do some work. The default is therefore 0 %, which is the ISO 2314
-mixed turbine inlet temperature. It is lower than the real firing temperature. The heat balance is unaffected.
+95.2 % is not realistic, because real cooling air does do some work. The default is therefore 0 %, which is the ISO 2314
+mixed turbine inlet temperature. It is lower than the real firing temperature. The heat balance is almost unaffected.
 
 ## 3. HRSG (`heat_transfer.py`)
 
@@ -110,5 +114,6 @@ ratio 0.025: the same species set gives a difference of 0.02 K with identical pr
 2. IAPWS. *Revised Release on the IAPWS Industrial Formulation 1997*. http://www.iapws.org/relguide/IF97-Rev.html
 3. CoolProp. http://www.coolprop.org
 4. Cengel, Y.A., Boles, M.A. *Thermodynamics: An Engineering Approach*. McGraw-Hill. Confirm example numbers in your edition.
-5. Siemens Energy SGT-800 data; link in `data/reference_plant.json`. Confirm values against the document.
-6. ISO 2314, ISO 3977-2, ISO 6976. Named from general knowledge; consult the standards before citing.
+5. Siemens Energy. *Industrial gas turbine SGT-800* (poster), 27 January 2023. Link in `data/reference_plant.json` [S1].
+6. Siemens Energy. *Gas turbines at combined-cycle power plants, technical data*, 21 January 2025. Same file [S2].
+7. ISO 2314, ISO 3977-2, ISO 6976. Named from general knowledge; consult the standards before citing.

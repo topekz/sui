@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import csv
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from CoolProp.CoolProp import PropsSI
@@ -22,6 +22,7 @@ from thermodynamics.fluid_flow import friction_factor
 from thermodynamics.properties import DRY_AIR, GasMixture, Water
 from thermodynamics.rankine_cycle import rankine_cycle
 
+RATINGS = Path(__file__).parents[1] / "data" / "published_gt_ratings.csv"
 RESULTS = Path(__file__).parent / "results"
 IF97 = "IAPWS-IF97 release, verification tables"
 CB = "Cengel & Boles, Thermodynamics (7th ed. numbering)"
@@ -101,11 +102,15 @@ def collect() -> list[Check]:
         "Haaland explicit equation (accurate to about 2 %)", "cross-check")
 
     c = PlantConfig.load()
-    i = gt_inputs_from_config(c)
-    mf = fuel_flow_from_first_law(i, c["gt.P_electric"], c["gt.T_exhaust"])
-    add("Published GT rating", "Efficiency implied by first law", "%", 37.7,
-        c["gt.P_electric"] / (mf * lower_heating_value(i.fuel)) * 100, 1.5,
-        "Siemens Energy SGT-800 data, 47.5 MW version (seen only as search excerpts)", "to confirm")
+    base = replace(gt_inputs_from_config(c), dp_inlet=0.0, dp_exhaust=0.0)
+    with open(RATINGS, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            P = float(row["power_MW"]) * 1e6
+            i = replace(base, m_exhaust=float(row["exhaust_flow_kg_s"]))
+            mf = fuel_flow_from_first_law(i, P, float(row["exhaust_temp_C"]) + 273.15)
+            add("Published GT ratings", f"{row['power_MW']} MW version, efficiency from first law", "%",
+                float(row["efficiency_pct"]), P / (mf * lower_heating_value(i.fuel)) * 100, 1.0,
+                "Siemens Energy SGT-800 poster, 2023-01-27", "confirmed")
     d = design_plant(c)
     add("Plant heat balance", "Sum of all energy outflows", "MW", d.energy_in / 1e6,
         sum(d.ledger.values()) / 1e6, 1e-6, "First law: equals fuel energy input", "cross-check")
@@ -134,9 +139,11 @@ def write_report(checks: list[Check]) -> None:
               "- **Gas cp:** two independent fits to spectroscopic data. TM-4513 is an ideal-gas fit over 200-6000 K.",
               "- **Textbook cycles:** the book prints three significant figures and uses interpolated tables and "
               "standard air data, so differences of a few tenths of a percent are expected.",
-              "- **GT rating:** uses only published power, exhaust flow and exhaust temperature plus assumed "
-              "mechanical, generator and combustion efficiencies. It tests consistency of the energy balance with one "
-              "published operating point; it does not validate part-load behaviour.",
+              "- **GT ratings:** use only published power, exhaust flow and exhaust temperature plus assumed "
+              "mechanical, generator and combustion efficiencies and fuel. They test the energy balance at five "
+              "full-load ratings; they do not validate part-load behaviour.",
+              "- **45 MW rating:** the poster prints 547 degC on its metric page and 1065 degF (574 degC) on its "
+              "imperial page. 574 degC is used: it gives -0.3 % error, while 547 degC gives +2.9 %.",
               "- **Fitted values are not evidence:** turbine inlet temperature and turbine efficiency are solved so that "
               "power and exhaust temperature match the rating.",
               "- **Rows marked `to confirm`** must be checked against the source before they are cited in the thesis.", ""]

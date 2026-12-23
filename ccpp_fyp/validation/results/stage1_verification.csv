@@ -38,5 +38,9 @@ Rankine cycle,"Ex. 10-3b, 3 MPa / 600 degC / 10 kPa",-,0.373,0.372598429,-0.1077
 Combined cycle,Ex. 10-9 steam/gas mass ratio,-,0.131,0.131075594,0.0577,0.8,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",to confirm
 Combined cycle,Ex. 10-9 combined efficiency,-,0.487,0.486919544,-0.0165,0.5,True,"Cengel & Boles, Thermodynamics (7th ed. numbering)",to confirm
 Fluid flow,"Friction factor, Re = 1e6, e/D = 1e-4",-,0.0133261595,0.0134414377,0.8651,2.0,True,Haaland explicit equation (accurate to about 2 %),cross-check
-Published GT rating,Efficiency implied by first law,%,37.7,37.7822316,0.2181,1.5,True,"Siemens Energy SGT-800 data, 47.5 MW version (seen only as search excerpts)",to confirm
-Plant heat balance,Sum of all energy outflows,MW,125.720472,125.720472,-0.0000,1e-06,True,First law: equals fuel energy input,cross-check
+Published GT ratings,"45 MW version, efficiency from first law",%,38.4,38.2762828,-0.3222,1.0,True,"Siemens Energy SGT-800 poster, 2023-01-27",confirmed
+Published GT ratings,"50 MW version, efficiency from first law",%,39.4,39.4952636,0.2418,1.0,True,"Siemens Energy SGT-800 poster, 2023-01-27",confirmed
+Published GT ratings,"56 MW version, efficiency from first law",%,39.5,39.6342053,0.3398,1.0,True,"Siemens Energy SGT-800 poster, 2023-01-27",confirmed
+Published GT ratings,"57 MW version, efficiency from first law",%,40.1,40.1807981,0.2015,1.0,True,"Siemens Energy SGT-800 poster, 2023-01-27",confirmed
+Published GT ratings,"62 MW version, efficiency from first law",%,41.1,40.896977,-0.4940,1.0,True,"Siemens Energy SGT-800 poster, 2023-01-27",confirmed
+Plant heat balance,Sum of all energy outflows,MW,125.348039,125.348039,0.0000,1e-06,True,First law: equals fuel energy input,cross-check
