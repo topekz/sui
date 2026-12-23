@@ -10,14 +10,15 @@ import math
 from concurrent.futures import ProcessPoolExecutor
 
 from config import CCGT_PATH, PlantConfig
-from equipment.gas_turbine import Ambient
+from equipment.gas_turbine import Ambient, GasTurbine
 from equipment.hrsg import SECTIONS
 from simulation.plant_model import PlantModel, PlantState
 from thermodynamics.properties import WATER
 from validation.stage1_verification import RESULTS, Check
 
+AMBIENT_CURVE = CCGT_PATH.with_name("published_gt_ambient.csv")
 SENSITIVITY = {  # parameter: (low, high), engineering units
-    "gt.eta_c_curvature": (0, 1), "gt.speed_exponent": (1, 2.5), "gt.igv_min": (65, 80),
+    "gt.eta_c_curvature": (0, 1), "gt.speed_exponent": (0, 2), "gt.igv_min": (65, 80), "gt.surge_slope": (0, 10),
     "gt.T_exhaust_max": (580, 620), "hrsg.ua_exponent": (0.5, 0.8), "st.baumann": (0.4, 1.2),
     "st.P_hp_min": (40, 60), "cond.itd": (22, 32),
 }
@@ -43,6 +44,34 @@ def _efficiency_with(change: tuple[str, float]) -> float:
     name, value = change
     c = PlantConfig.load(CCGT_PATH).with_values(**{name.replace(".", "__"): value})
     return PlantModel(c).solve(0.6, Ambient(306.15, c["site.P_ambient"], c["site.relative_humidity"])).eta_net
+
+
+def ambient_comparison() -> list[list]:
+    """GT output and heat rate relative to 15 degC against the published curve.
+    Output was used to fit three constants; heat rate was not."""
+    with open(AMBIENT_CURVE, newline="", encoding="utf-8") as f:
+        data = [(r["quantity"], float(r["inlet_temp_C"]), float(r["value"])) for r in csv.DictReader(f)]
+    c = PlantConfig.load(CCGT_PATH).with_values(gt__dp_inlet=0, gt__dp_exhaust=0)  # curve excludes duct losses
+    gt = GasTurbine(c)
+    at = lambda T: gt.full_load(Ambient(T + 273.15, c["site.P_ambient"], c["site.relative_humidity"]))
+    ref = at(15)
+
+    def curve(quantity, T):
+        pts = [(t, v) for q, t, v in data if q == quantity]
+        for (a, u), (b, w) in zip(pts, pts[1:]):
+            if a <= T <= b:
+                return u + (w - u) * (T - a) / (b - a)
+
+    rows = []
+    for T in (0.5, 10, 20, 30, 35, 40, 42, 45, 48):
+        s = at(T)
+        P = curve("power_MW", T) / curve("power_MW", 15)
+        H = curve("heat_rate_kJ_per_kWh", T)
+        p, h = s.P_electric / ref.P_electric, ref.efficiency / s.efficiency
+        H = H and H / curve("heat_rate_kJ_per_kWh", 15)
+        rows.append([f"{T:g}", f"{P:.3f}", f"{p:.3f}", f"{100 * (p / P - 1):+.1f}", f"{H:.3f}" if H else "-", f"{h:.3f}",
+                     f"{100 * (h / H - 1):+.1f}" if H else "-", f"{100 * s.igv:.0f}"])
+    return rows
 
 
 def collect() -> tuple[list[Check], dict, dict]:
@@ -118,12 +147,21 @@ def write_report(checks, points, sens) -> None:
                [[k.group, k.quantity, k.unit, f"{k.reference:.6g}", f"{k.calculated:.6g}", f"{k.error_pct:+.1e}",
                  f"{k.tolerance_pct:g}", "pass" if k.passed else "FAIL", k.source] for k in checks]), "",
         "## Comparison with a published plant (different design, not a validation)", "",
-        *table(["", "Gross output, MW", "Gross efficiency, %"],
-               [["Siemens Energy SCC-800 2x1, 50 MW rating, three-pressure HRSG [S2]", "145.3", "58.3"],
-                [f"This model, two-pressure, cooling water {c['cw.T_inlet'] - 273.15:.0f} degC",
-                 f"{water.P_gross / 1e6:.1f}", f"{100 * water.eta_gross:.1f}"]]), "",
-        "The published cooling conditions are not stated in the source. A lower result is expected from one "
-        "pressure level fewer, installed duct losses and generic steam turbine efficiency.", "",
+        *table(["", "Output, MW", "Efficiency, %"],
+               [["SCC-800 2x1, 50 MW rating, three-pressure, gross [S2]", "145.3", "58.3"],
+                [f"This model, two-pressure, cooling water {c['cw.T_inlet'] - 273.15:.0f} degC, gross",
+                 f"{water.P_gross / 1e6:.1f}", f"{100 * water.eta_gross:.1f}"],
+                ["SCC-800 2x1, 47.5 MW rating, two-pressure, net [S3]", "135.4", "54.7"],
+                ["SCC-800 2x1, 50.5 MW rating, two-pressure, net [S3]", "143.6", "55.4"],
+                ["This model, as above, 50 MW rating, net", f"{water.P_net / 1e6:.1f}", f"{100 * water.eta_net:.1f}"]]), "",
+        "The published cooling conditions are not stated. The GT ratings in [S3] are older versions with larger "
+        "exhaust flow than the 50 MW rating used here, so more steam power is expected there.", "",
+        "## GT output and heat rate against inlet temperature", "",
+        "Reference: published curve, 50.5 MW rating, read from the chart in [S3] (reading error about 0.5 %). Values are "
+        "relative to 15 degC. Three constants were fitted to the **output** curve, so agreement there is not "
+        "validation. **Heat rate was not fitted**, so it is a test of the model.", "",
+        *table(["Inlet, degC", "Output, published", "Output, model", "Error %", "Heat rate, published",
+                "Heat rate, model", "Error %", "Guide vane flow, %"], ambient_comparison()), "",
         "## Operating points, air-cooled condenser", "", *table(head, rows), "",
         "## Sensitivity to assumed parameters", "",
         "Change in net efficiency (percentage points) at 60 % GT load, 33 degC, two trains.", "",

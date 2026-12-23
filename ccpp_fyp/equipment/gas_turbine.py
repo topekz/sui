@@ -82,6 +82,7 @@ class GasTurbine:
         # Choked first nozzle: m3 sqrt(R T3)/P3 is constant.
         self.swallowing = r.m_exhaust * math.sqrt(r.exhaust.R * r.T3) / r.P3
         self._dh_design = r.exhaust.h(r.T3) - r.exhaust.h(r.exhaust.T_isentropic(r.T3, r.P4 / r.P3))
+        self._surge_speed, self._surge_slope = c["gt.surge_speed"], c["gt.surge_slope"]
         # Installed duct losses, quadratic in flow.
         self._dp_in, self._dp_out, self._m_ref = c["gt.dp_inlet"], c["gt.dp_exhaust"], r.m_exhaust
 
@@ -119,6 +120,13 @@ class GasTurbine:
         return GTState(igv, m_air, m_fuel, m_ex, gas, pr, T2, T3, P3, T4, eta_c, eta_t, Pc, Pt, Pt - Pc,
                        self.generator.electric(Pt - Pc), fuel_power, (1 - self.combustor.eta) * fuel_power)
 
+    def igv_max(self, amb: Ambient) -> float:
+        """Largest vane opening that keeps surge margin. Hot air lowers corrected
+        speed; below a threshold the vanes must close in proportion."""
+        c = self.compressor
+        speed = math.sqrt(c.R_design * c.T1_design / (amb.air.R * amb.T))
+        return max(self.igv_min, 1 - self._surge_slope * max(0.0, self._surge_speed - speed))
+
     def _fuel_for(self, amb: Ambient, igv: float, quantity, target: float) -> GTState:
         m0 = self.rated.m_fuel
         f = lambda mf: quantity(self.run(amb, mf, igv)) - target
@@ -143,7 +151,7 @@ class GasTurbine:
         return s
 
     def full_load(self, amb: Ambient) -> GTState:
-        return self.fire(amb, 1.0)
+        return self.fire(amb, self.igv_max(amb))
 
     def at_load(self, amb: Ambient, fraction: float) -> GTState:
         """Steady point at a fraction of the full-load output for these conditions.
@@ -159,6 +167,6 @@ class GasTurbine:
             return full
         target = fraction * full.P_electric
         if self.fire(amb, self.igv_min).P_electric < target:
-            igv = brentq(lambda g: self.fire(amb, g).P_electric - target, self.igv_min, 1.0, xtol=1e-9)
+            igv = brentq(lambda g: self.fire(amb, g).P_electric - target, self.igv_min, full.igv, xtol=1e-9)
             return self.fire(amb, igv)
         return self._fuel_for(amb, self.igv_min, lambda s: s.P_electric, target)

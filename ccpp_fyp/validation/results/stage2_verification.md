@@ -16,25 +16,44 @@ These checks show that the equations are solved correctly and that the design po
 | Design point reproduced | Condensate after preheater | K | 368.15 | 368.15 | +3.2e-09 | 0.001 | pass | Configuration |
 | Design point reproduced | HP evaporator pinch | K | 10 | 10 | -7.6e-08 | 0.01 | pass | Configuration |
 | Design point reproduced | GT rating power | MW | 50 | 50 | -1.4e-14 | 1e-06 | pass | SGT-800 poster [S1] (fitted) |
-| HRSG at 60 % load, 30 degC: Q = UA LMTD | hp_superheater | kW | 9691.59 | 9691.59 | +3.7e-10 | 0.0001 | pass | Independent formula, same UA |
-| HRSG at 60 % load, 30 degC: Q = UA LMTD | hp_evaporator | kW | 19150 | 19150 | +5.8e-11 | 0.0001 | pass | Independent formula, same UA |
-| HRSG at 60 % load, 30 degC: Q = UA LMTD | lp_superheater | kW | 370.723 | 370.723 | -7.9e-12 | 0.0001 | pass | Independent formula, same UA |
-| HRSG at 60 % load, 30 degC: Q = UA LMTD | hp_economizer | kW | 6856.17 | 6856.17 | +8.2e-07 | 0.0001 | pass | Independent formula, same UA |
-| HRSG at 60 % load, 30 degC: Q = UA LMTD | lp_evaporator | kW | 3831.93 | 3831.93 | -5.8e-13 | 0.0001 | pass | Independent formula, same UA |
-| HRSG at 60 % load, 30 degC: Q = UA LMTD | common_economizer | kW | 2401.12 | 2401.12 | +4.0e-13 | 0.0001 | pass | Independent formula, same UA |
-| HRSG at 60 % load, 30 degC: Q = UA LMTD | preheater | kW | 2611.79 | 2611.79 | +3.6e-08 | 0.0001 | pass | Independent formula, same UA |
-| Steam turbine at 90 % load | Stodola constant, HP section | - | 0.0024641 | 0.0024641 | -1.2e-09 | 0.0001 | pass | Recomputed |
-| Gas turbine at 60 % load | Swallowing capacity of first nozzle | - | 0.0431487 | 0.0431487 | -7.9e-10 | 1e-06 | pass | Recomputed |
-| First law, 28 operating points | Sum of all outflows, worst point | MW | 250.801 | 250.801 | +4.4e-09 | 1e-06 | pass | Equals fuel energy input |
+| HRSG at 60 % load, 30 degC: Q = UA LMTD | hp_superheater | kW | 9547.78 | 9547.78 | -8.8e-11 | 0.0001 | pass | Independent formula, same UA |
+| HRSG at 60 % load, 30 degC: Q = UA LMTD | hp_evaporator | kW | 19322.9 | 19322.9 | +4.2e-11 | 0.0001 | pass | Independent formula, same UA |
+| HRSG at 60 % load, 30 degC: Q = UA LMTD | lp_superheater | kW | 388.869 | 388.869 | -8.1e-12 | 0.0001 | pass | Independent formula, same UA |
+| HRSG at 60 % load, 30 degC: Q = UA LMTD | hp_economizer | kW | 6961.57 | 6961.57 | -6.0e-07 | 0.0001 | pass | Independent formula, same UA |
+| HRSG at 60 % load, 30 degC: Q = UA LMTD | lp_evaporator | kW | 4111.02 | 4111.02 | +9.5e-13 | 0.0001 | pass | Independent formula, same UA |
+| HRSG at 60 % load, 30 degC: Q = UA LMTD | common_economizer | kW | 2526.15 | 2526.15 | -7.8e-12 | 0.0001 | pass | Independent formula, same UA |
+| HRSG at 60 % load, 30 degC: Q = UA LMTD | preheater | kW | 2699.18 | 2699.18 | +4.2e-12 | 0.0001 | pass | Independent formula, same UA |
+| Steam turbine at 90 % load | Stodola constant, HP section | - | 0.0024641 | 0.0024641 | -1.0e-08 | 0.0001 | pass | Recomputed |
+| Gas turbine at 60 % load | Swallowing capacity of first nozzle | - | 0.0431487 | 0.0431487 | -5.0e-10 | 1e-06 | pass | Recomputed |
+| First law, 28 operating points | Sum of all outflows, worst point | MW | 233.462 | 233.462 | -6.1e-09 | 1e-06 | pass | Equals fuel energy input |
 
 ## Comparison with a published plant (different design, not a validation)
 
-|  | Gross output, MW | Gross efficiency, % |
+|  | Output, MW | Efficiency, % |
 |---|---|---|
-| Siemens Energy SCC-800 2x1, 50 MW rating, three-pressure HRSG [S2] | 145.3 | 58.3 |
-| This model, two-pressure, cooling water 20 degC | 139.7 | 55.7 |
+| SCC-800 2x1, 50 MW rating, three-pressure, gross [S2] | 145.3 | 58.3 |
+| This model, two-pressure, cooling water 20 degC, gross | 139.7 | 55.7 |
+| SCC-800 2x1, 47.5 MW rating, two-pressure, net [S3] | 135.4 | 54.7 |
+| SCC-800 2x1, 50.5 MW rating, two-pressure, net [S3] | 143.6 | 55.4 |
+| This model, as above, 50 MW rating, net | 137.6 | 54.9 |
 
-The published cooling conditions are not stated in the source. A lower result is expected from one pressure level fewer, installed duct losses and generic steam turbine efficiency.
+The published cooling conditions are not stated. The GT ratings in [S3] are older versions with larger exhaust flow than the 50 MW rating used here, so more steam power is expected there.
+
+## GT output and heat rate against inlet temperature
+
+Reference: published curve, 50.5 MW rating, read from the chart in [S3] (reading error about 0.5 %). Values are relative to 15 degC. Three constants were fitted to the **output** curve, so agreement there is not validation. **Heat rate was not fitted**, so it is a test of the model.
+
+| Inlet, degC | Output, published | Output, model | Error % | Heat rate, published | Heat rate, model | Error % | Guide vane flow, % |
+|---|---|---|---|---|---|---|---|
+| 0.5 | 1.062 | 1.080 | +1.7 | 0.990 | 0.978 | -1.2 | 100 |
+| 10 | 1.022 | 1.027 | +0.4 | 0.996 | 0.992 | -0.4 | 100 |
+| 20 | 0.976 | 0.974 | -0.2 | 1.006 | 1.008 | +0.2 | 100 |
+| 30 | 0.920 | 0.927 | +0.7 | 1.022 | 1.025 | +0.3 | 100 |
+| 35 | 0.875 | 0.870 | -0.6 | 1.038 | 1.042 | +0.4 | 96 |
+| 40 | 0.785 | 0.796 | +1.3 | 1.071 | 1.067 | -0.4 | 90 |
+| 42 | 0.760 | 0.766 | +0.9 | 1.089 | 1.078 | -1.0 | 87 |
+| 45 | 0.704 | 0.707 | +0.4 | - | 1.102 | - | 83 |
+| 48 | 0.645 | 0.640 | -0.7 | - | 1.132 | - | 79 |
 
 ## Operating points, air-cooled condenser
 
@@ -54,20 +73,20 @@ The published cooling conditions are not stated in the source. A lower result is
 | 15 | 1 | 60 | 29.16 | 14.77 | 1.97 | 41.96 | 49.55 | 581.4 | 12.51 | 50.0 | 1.99 | 32 | 91.5 | -3e-12 |
 | 15 | 1 | 50 | 24.30 | 12.47 | 1.96 | 34.81 | 46.74 | 533.0 | 10.78 | 50.0 | 2.23 | 30 | 93.5 | 4e-16 |
 | 15 | 1 | 40 | 19.44 | 10.28 | 1.95 | 27.77 | 42.90 | 487.8 | 9.23 | 50.0 | 2.49 | 29 | 95.8 | 7e-13 |
-| 33 | 2 | 100 | 84.91 | 36.38 | 2.19 | 119.10 | 52.34 | 581.7 | 32.25 | 78.4 | 5.55 | 207 | 113.3 | 1e-14 |
-| 33 | 2 | 90 | 76.41 | 34.62 | 2.18 | 108.86 | 51.98 | 600.0 | 30.88 | 75.2 | 4.73 | 192 | 109.8 | 5e-12 |
-| 33 | 2 | 80 | 67.92 | 32.26 | 2.16 | 98.02 | 51.24 | 600.0 | 28.76 | 70.1 | 4.33 | 176 | 107.4 | 5e-12 |
-| 33 | 2 | 70 | 59.43 | 29.88 | 2.15 | 87.17 | 50.30 | 600.0 | 26.66 | 65.1 | 3.94 | 162 | 105.0 | 8e-12 |
-| 33 | 2 | 60 | 50.94 | 27.47 | 2.14 | 76.28 | 49.11 | 600.0 | 24.55 | 60.1 | 3.56 | 148 | 102.5 | 7e-12 |
-| 33 | 2 | 50 | 42.45 | 24.05 | 2.12 | 64.38 | 46.95 | 555.6 | 21.33 | 52.2 | 3.83 | 135 | 102.5 | -2e-12 |
-| 33 | 2 | 40 | 33.96 | 20.32 | 2.10 | 52.18 | 43.60 | 511.2 | 18.61 | 50.0 | 4.33 | 124 | 102.9 | -2e-12 |
-| 33 | 1 | 100 | 42.45 | 18.09 | 1.95 | 58.59 | 51.50 | 581.7 | 16.40 | 50.0 | 2.71 | 108 | 103.0 | 1e-12 |
-| 33 | 1 | 90 | 38.21 | 17.05 | 1.94 | 53.32 | 50.92 | 600.0 | 15.64 | 50.0 | 2.32 | 103 | 100.5 | 4e-12 |
-| 33 | 1 | 80 | 33.96 | 15.74 | 1.93 | 47.76 | 49.94 | 600.0 | 14.54 | 50.0 | 2.13 | 98 | 99.2 | -3e-13 |
-| 33 | 1 | 70 | 29.72 | 14.43 | 1.93 | 42.22 | 48.72 | 600.0 | 13.45 | 50.0 | 1.95 | 94 | 97.9 | -5e-12 |
-| 33 | 1 | 60 | 25.47 | 13.12 | 1.92 | 36.67 | 47.21 | 600.0 | 12.35 | 50.0 | 1.77 | 89 | 96.6 | -3e-12 |
-| 33 | 1 | 50 | 21.23 | 11.29 | 1.91 | 30.61 | 44.64 | 555.6 | 10.68 | 50.0 | 1.95 | 85 | 98.0 | -2e-12 |
-| 33 | 1 | 40 | 16.98 | 9.37 | 1.90 | 24.44 | 40.85 | 511.2 | 9.31 | 50.0 | 2.18 | 81 | 99.8 | -2e-12 |
+| 33 | 2 | 100 | 87.60 | 36.89 | 2.19 | 122.30 | 52.38 | 576.0 | 32.74 | 79.5 | 5.84 | 212 | 114.4 | 6e-11 |
+| 33 | 2 | 90 | 78.84 | 35.13 | 2.18 | 111.79 | 52.10 | 594.8 | 31.28 | 76.1 | 4.95 | 196 | 110.8 | -2e-12 |
+| 33 | 2 | 80 | 70.08 | 32.86 | 2.17 | 100.77 | 51.44 | 600.0 | 29.30 | 71.4 | 4.43 | 180 | 108.0 | -7e-12 |
+| 33 | 2 | 70 | 61.32 | 30.41 | 2.15 | 89.58 | 50.53 | 600.0 | 27.12 | 66.2 | 4.03 | 165 | 105.6 | 6e-14 |
+| 33 | 2 | 60 | 52.56 | 27.57 | 2.14 | 78.00 | 49.19 | 585.1 | 24.51 | 60.0 | 3.86 | 150 | 103.8 | -6e-16 |
+| 33 | 2 | 50 | 43.80 | 23.87 | 2.12 | 65.55 | 46.84 | 539.4 | 21.40 | 51.9 | 4.19 | 136 | 104.0 | -6e-13 |
+| 33 | 2 | 40 | 35.04 | 20.13 | 2.10 | 53.07 | 43.45 | 496.5 | 18.60 | 50.0 | 4.72 | 125 | 104.4 | -3e-12 |
+| 33 | 1 | 100 | 43.80 | 18.42 | 1.95 | 60.27 | 51.63 | 576.0 | 16.65 | 50.0 | 2.84 | 109 | 103.9 | 1e-12 |
+| 33 | 1 | 90 | 39.42 | 17.35 | 1.94 | 54.83 | 51.11 | 594.8 | 15.86 | 50.0 | 2.42 | 104 | 101.2 | 7e-12 |
+| 33 | 1 | 80 | 35.04 | 16.07 | 1.94 | 49.17 | 50.21 | 600.0 | 14.82 | 50.0 | 2.18 | 99 | 99.5 | -3e-13 |
+| 33 | 1 | 70 | 30.66 | 14.72 | 1.93 | 43.45 | 49.02 | 600.0 | 13.69 | 50.0 | 1.99 | 95 | 98.2 | 1e-14 |
+| 33 | 1 | 60 | 26.28 | 13.18 | 1.92 | 37.54 | 47.35 | 585.1 | 12.34 | 50.0 | 1.92 | 90 | 97.7 | -2e-12 |
+| 33 | 1 | 50 | 21.90 | 11.20 | 1.91 | 31.19 | 44.57 | 539.4 | 10.72 | 50.0 | 2.14 | 85 | 99.4 | 4e-12 |
+| 33 | 1 | 40 | 17.52 | 9.27 | 1.90 | 24.89 | 40.75 | 496.5 | 9.30 | 50.0 | 2.38 | 82 | 101.3 | 8e-12 |
 
 ## Sensitivity to assumed parameters
 
@@ -75,11 +94,12 @@ Change in net efficiency (percentage points) at 60 % GT load, 33 degC, two train
 
 | Parameter | Default | Low | Change | High | Change |
 |---|---|---|---|---|---|
-| gt.eta_c_curvature | 0.25 - | 0 | +0.21 | 1 | -0.77 |
-| gt.speed_exponent | 1.5 - | 1 | +0.11 | 2.5 | -0.26 |
-| gt.igv_min | 70 % | 65 | -0.00 | 80 | -1.04 |
-| gt.T_exhaust_max | 600 degC | 580 | -0.27 | 620 | +0.03 |
-| hrsg.ua_exponent | 0.6 - | 0.5 | +0.04 | 0.8 | -0.08 |
+| gt.eta_c_curvature | 0.25 - | 0 | +0.14 | 1 | -0.54 |
+| gt.speed_exponent | 0 - | 0 | +0.00 | 2 | -0.34 |
+| gt.igv_min | 70 % | 65 | +0.17 | 80 | -1.23 |
+| gt.surge_slope | 6.6 - | 0 | +0.16 | 10 | -0.09 |
+| gt.T_exhaust_max | 600 degC | 580 | -0.06 | 620 | +0.00 |
+| hrsg.ua_exponent | 0.6 - | 0.5 | +0.03 | 0.8 | -0.08 |
 | st.baumann | 0.8 - | 0.4 | +0.12 | 1.2 | -0.11 |
 | st.P_hp_min | 50 bar | 40 | +0.00 | 60 | -0.00 |
-| cond.itd | 27 K | 22 | +0.33 | 32 | -0.33 |
+| cond.itd | 27 K | 22 | +0.34 | 32 | -0.34 |

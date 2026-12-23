@@ -39,13 +39,13 @@
       "basis": "Typical range 60-75 % for industrial single-shaft units"
     },
     "gt.speed_exponent": {
-      "value": 1.5,
+      "value": 0,
       "unit": "-",
       "min": 0,
       "max": 4,
       "kind": "assumption",
       "description": "Exponent of corrected flow against corrected speed at open guide vanes",
-      "basis": "1 = constant volume flow; transonic front stages give higher values. Study in sensitivity analysis"
+      "basis": "Fitted to the published output against inlet temperature curve, 50.5 MW rating (data/published_gt_ambient.csv) [S3]. The fit reached its lower limit: constant corrected flow"
     },
     "gt.eta_c_curvature": {
       "value": 0.25,
@@ -280,6 +280,27 @@
       "kind": "assumption",
       "description": "HP steam temperature limit held by feedwater spray",
       "basis": "Common limit for low-alloy steam piping and turbine inlet parts"
+    },
+    "gt.surge_speed": {
+      "value": 0.969,
+      "unit": "-",
+      "min": 0.5,
+      "max": 1.2,
+      "kind": "assumption",
+      "description": "Corrected speed below which guide vanes must close to keep surge margin",
+      "basis": "Fitted to the published output against inlet temperature curve, 50.5 MW rating (data/published_gt_ambient.csv) [S3]. Reached at 33 degC inlet, where the published curve bends"
+    },
+    "gt.surge_slope": {
+      "value": 6.6,
+      "unit": "-",
+      "min": 0,
+      "max": 30,
+      "kind": "assumption",
+      "description": "Vane flow fraction lost per unit of corrected speed below that threshold",
+      "basis": "Fitted to the published output against inlet temperature curve, 50.5 MW rating (data/published_gt_ambient.csv) [S3]"
     }
+  },
+  "sources": {
+    "S3": "Siemens AG, Industrial gas turbine SGT-800 (presentation, marked Unrestricted), September 2017, pages 11 and 17"
   }
 }

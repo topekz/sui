@@ -111,7 +111,9 @@ $$\phi=\frac{m\sqrt{RT_1}/P_1}{(m\sqrt{RT_1}/P_1)_d}=g\left(\sqrt{\frac{R_dT_{1,
 $$\frac{m_3\sqrt{R_3T_3}}{P_3}=\text{const},\qquad \frac{\eta_t}{\eta_{t,d}}=2\nu-\nu^2,\quad \nu=\sqrt{\frac{\Delta h_{s,d}}{\Delta h_s}}$$
 
 **GT load control.** Guide vanes close from 100 % flow to their minimum while firing is limited by $T_3\le T_{3,d}$ and
-$T_4\le T_{4,max}$, whichever is reached first. Below the minimum vane position only fuel is reduced.
+$T_4\le T_{4,max}$, whichever is reached first. In hot air the corrected speed $s$ falls and the vanes must stay partly closed
+to keep surge margin: $g_{max}=1-a\max(0,\,s_{lim}-s)$ with $s=\sqrt{R_dT_{1,d}/(RT_1)}$. The constants $k$, $s_{lim}$ and $a$
+are fitted to a published output curve [9]. Below the minimum vane position only fuel is reduced.
 
 **HRSG.** Gas passes HP superheater, HP evaporator, LP superheater, HP economizer, LP evaporator, common economizer,
 condensate preheater. In each section
@@ -169,3 +171,5 @@ ratio 0.025: the same species set gives a difference of 0.02 K with identical pr
 7. ISO 2314, ISO 3977-2, ISO 6976. Named from general knowledge; consult the standards before citing.
 8. Stodola's ellipse law, Baumann's rule, Zukauskas's tube-bank correlation and the pump affinity laws are quoted from
    general knowledge. Find and check a textbook source for each before citing it (status: `to confirm`).
+9. Siemens AG. *Industrial gas turbine SGT-800* (presentation, marked Unrestricted), September 2017, pages 11 and 17.
+   Points read from the chart are in `data/published_gt_ambient.csv`. Copy held by the author; add a public link if found.

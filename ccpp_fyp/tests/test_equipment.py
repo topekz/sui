@@ -56,6 +56,20 @@ def test_gt_hot_day_loses_flow_power_and_efficiency(gt):
     assert b.T_exhaust > a.T_exhaust
 
 
+def test_surge_limit_closes_vanes_only_in_hot_air(gt):
+    amb = lambda T: Ambient(T + 273.15, 101325, 0.6)
+    assert gt.igv_max(amb(-10)) == gt.igv_max(amb(30)) == 1
+    assert gt.igv_min <= gt.igv_max(amb(45)) < gt.igv_max(amb(38)) < 1
+    assert gt.at_load(amb(40), 0.8).igv < gt.full_load(amb(40)).igv
+
+
+def test_ambient_response_follows_published_curve():
+    from validation.stage2_verification import ambient_comparison
+    rows = ambient_comparison()
+    assert all(abs(float(r[3])) < 3 for r in rows)
+    assert all(abs(float(r[6])) < 2.5 for r in rows if r[6] != "-")
+
+
 def test_gt_rejects_impossible_requests(gt):
     with pytest.raises(OperatingLimitError):
         gt.run(ISO, 2.0, 0.3)

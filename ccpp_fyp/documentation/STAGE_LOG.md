@@ -42,8 +42,8 @@
 
 - 2-2-1 dual-pressure plant with full and part-load models of every main component, air- or water-cooled condenser.
 - Plant solver for any GT load, ambient temperature, number of trains, cooling speed and condenser cleanliness.
-- Command line `python main.py --plant`, 30 new tests (128 in total), second verification report with 18 checks, table
-  of 28 operating points, sensitivity of eight assumed parameters.
+- Command line `python main.py --plant`, 32 new tests (130 in total), second verification report with 18 checks, table
+  of 28 operating points, sensitivity of nine assumed parameters.
 
 **Design result (15 degC, air-cooled):** 97.2 MW GT + 40.6 MW ST, 135.6 MW net, 54.1 % net efficiency (LHV).
 
@@ -55,8 +55,12 @@
 - Exhaust at 600 degC would overheat the HP steam, so spray attemperation was added.
 - CoolProp's pressure-enthalpy flash repeats only to about 4e-10 (relative). Tighter tolerances made iterations cycle
   for ever; tolerances are set above that level.
-- Siemens Energy publishes 145.3 MW and 58.3 % gross for a 2x1 plant with this GT rating and a three-pressure HRSG. The
-  water-cooled version of this model gives 139.7 MW and 55.7 %. The designs differ, so this is not a validation.
+- Published 2x1 plants with a two-pressure HRSG reach 54.7 % (47.5 MW rating) and 55.4 % (50.5 MW rating) net. The
+  water-cooled version of this model gives 54.9 % with the 50 MW rating. Cooling conditions are not published, so this is
+  a comparison, not a validation.
+- The first compressor model overestimated output in hot air. The published output curve bends at about 33 degC inlet:
+  above it the guide vanes must close to keep surge margin. This limit was added and fitted to that curve (output within
+  2 %). Heat rate was not fitted and is predicted within 1.2 %.
 
 **Outstanding**
 

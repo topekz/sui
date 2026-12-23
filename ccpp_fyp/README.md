@@ -49,6 +49,7 @@ On Linux or macOS use `python3 -m venv .venv` and `.venv/bin/python`.
 | `thermodynamics/fluid_flow.py` | Friction factor, pressure drop, pump power |
 | `thermodynamics/energy_balance.py` | Whole-plant design heat balance |
 | `data/ccgt_2x2x1.json` | Parameters added or changed for the 2-2-1 plant |
+| `data/published_gt_*.csv` | Published GT ratings and output against inlet temperature |
 | `equipment/` | GT, HRSG, steam turbine, condenser, pumps, fans, generator at part load |
 | `simulation/plant_model.py` | Sizes the plant and solves any steady operating point |
 | `validation/` | Verification scripts and generated reports |
