@@ -10,7 +10,7 @@ so nothing could be reused. The project lives entirely in the new folder `ccpp_f
 | Component | Stage |
 |---|---|
 | Thermodynamic engine, parameters, verification | 1 (done) |
-| Equipment models with part-load behaviour | 2 |
+| Equipment models with part-load behaviour | 2 (done) |
 | Dynamic states, solver, controls, start-up and trip sequences | 3 |
 | Process mimic | 4 |
 | Operator controls, scenarios, CSV export | 5 |
@@ -24,6 +24,12 @@ so nothing could be reused. The project lives entirely in the new folder `ccpp_f
   combustor as a component.
 - `thermodynamics/fluid_flow.py` was added for friction, pressure drop and pump power.
 - `config.py` and `data/reference_plant.json` hold all parameters, so assumptions are documented in one place.
+
+- The plant is 2-2-1 with two pressure levels from Stage 2 onwards (the brief leaves the layout open). It allows
+  one-train operation and unequal steam supply to be studied. The Stage 1 single-pressure balance is kept as it was.
+- The condenser is air-cooled by default, with a water-cooled option. Experiment 5 can therefore study cooling water
+  temperature as the brief asks, or ambient temperature with the air-cooled condenser.
+- `equipment/generator.py` was added because GT and steam turbine share the same generator loss model.
 
 ## 4. Stage scope
 

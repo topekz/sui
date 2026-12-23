@@ -12,12 +12,13 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).parent / "data" / "reference_plant.json"
+DEFAULT_PATH = Path(__file__).parent / "data" / "reference_plant.json"  # Stage 1, 1x1 single pressure
+CCGT_PATH = Path(__file__).parent / "data" / "ccgt_2x2x1.json"  # Stage 2 onwards
 KINDS = {"published", "standard", "assumption"}
 _TO_SI = {
     "-": lambda v: v, "%": lambda v: v / 100, "K": lambda v: v, "kg/s": lambda v: v,
     "degC": lambda v: v + 273.15, "bar": lambda v: v * 1e5, "mbar": lambda v: v * 100.0,
-    "kPa": lambda v: v * 1e3, "MW": lambda v: v * 1e6,
+    "kPa": lambda v: v * 1e3, "MW": lambda v: v * 1e6, "kW": lambda v: v * 1e3, "Pa": lambda v: v,
 }
 
 
@@ -52,8 +53,16 @@ class PlantConfig:
 
     @classmethod
     def load(cls, path: Path | str = DEFAULT_PATH) -> "PlantConfig":
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
-        return cls({k: Parameter(**v) for k, v in raw["parameters"].items()}, raw.get("sources"))
+        """Read a parameter file. "extends" names a base file in data/ (or next to
+        this one); entries here replace or add whole parameters."""
+        path = Path(path)
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        base = cls({})
+        if "extends" in raw:
+            local = path.parent / raw["extends"]
+            base = cls.load(local if local.exists() else DEFAULT_PATH.parent / raw["extends"])
+        new = {k: Parameter(**v) for k, v in raw["parameters"].items()}
+        return cls({**base.parameters, **new}, {**base.sources, **raw.get("sources", {})})
 
     def __getitem__(self, name: str) -> float:
         """Value in SI units."""

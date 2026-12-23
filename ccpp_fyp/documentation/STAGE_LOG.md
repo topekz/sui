@@ -34,8 +34,36 @@
 
 - Confirm the `to confirm` references in `validation/results/stage1_verification.md`.
 - Run the installation and tests on Windows.
-- Choose the design steam pressure before Stage 2. 60 bar loses only 0.04 MW against 80 bar and gives drier exhaust steam.
+- Design steam pressure: 80 bar kept for Stage 2.
 
-## Stages 2-8
+## Stage 2: equipment models (complete)
+
+**Done**
+
+- 2-2-1 dual-pressure plant with full and part-load models of every main component, air- or water-cooled condenser.
+- Plant solver for any GT load, ambient temperature, number of trains, cooling speed and condenser cleanliness.
+- Command line `python main.py --plant`, 30 new tests (128 in total), second verification report with 18 checks, table
+  of 28 operating points, sensitivity of eight assumed parameters.
+
+**Design result (15 degC, air-cooled):** 97.2 MW GT + 40.6 MW ST, 135.6 MW net, 54.1 % net efficiency (LHV).
+
+**Findings**
+
+- A first version held full-load exhaust temperature while the guide vanes closed. Industrial GTs normally hold turbine
+  inlet temperature until the exhaust reaches its limit, then hold the exhaust limit. The control law was changed; it
+  raises part-load exhaust temperature and steam output.
+- Exhaust at 600 degC would overheat the HP steam, so spray attemperation was added.
+- CoolProp's pressure-enthalpy flash repeats only to about 4e-10 (relative). Tighter tolerances made iterations cycle
+  for ever; tolerances are set above that level.
+- Siemens Energy publishes 145.3 MW and 58.3 % gross for a 2x1 plant with this GT rating and a three-pressure HRSG. The
+  water-cooled version of this model gives 139.7 MW and 55.7 %. The designs differ, so this is not a validation.
+
+**Outstanding**
+
+- Published or measured part-load GT data to calibrate `gt.eta_c_curvature`; the default is an assumption.
+- Run the installation and tests on Windows.
+- Confirm the references marked `to confirm`.
+
+## Stages 3-8
 
 Not started. See `IMPLEMENTATION_PLAN.md`.

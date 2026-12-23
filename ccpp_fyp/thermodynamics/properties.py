@@ -123,7 +123,16 @@ class GasMixture:
         """kg/m3"""
         return P / (self.R * T)
 
-    def T_from_h(self, h: float) -> float:
+    def T_from_h(self, h: float, guess: float = 700.0) -> float:
+        """Newton's method (dh/dT = cp); bracketing search if it leaves the range."""
+        T = guess
+        for _ in range(30):
+            dT = (h - self.h(T)) / self.cp(T)
+            T += dT
+            if not T_GAS_MIN < T < T_GAS_MAX:
+                break
+            if abs(dT) < 1e-9 * T:
+                return T
         return brentq(lambda T: self.h(T) - h, T_GAS_MIN, T_GAS_MAX, xtol=1e-9, rtol=1e-13)
 
     def T_isentropic(self, T1: float, pressure_ratio: float) -> float:

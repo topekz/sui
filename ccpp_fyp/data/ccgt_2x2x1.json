@@ -1,0 +1,285 @@
+{
+  "description": "Generic 2-2-1 dual-pressure combined cycle with air-cooled condenser. NOT data from any real power station.",
+  "extends": "reference_plant.json",
+  "parameters": {
+    "plant.n_gt": {
+      "value": 2,
+      "unit": "-",
+      "min": 1,
+      "max": 4,
+      "kind": "assumption",
+      "description": "Installed GT/HRSG trains feeding one steam turbine",
+      "basis": "Common 2-2-1 layout"
+    },
+    "gt.rating_dp_inlet": {
+      "value": 0,
+      "unit": "mbar",
+      "min": 0,
+      "max": 40,
+      "kind": "published",
+      "description": "Intake loss included in the GT rating",
+      "basis": "SGT-800 poster [S1]: no intake or exhaust loss"
+    },
+    "gt.rating_dp_exhaust": {
+      "value": 0,
+      "unit": "mbar",
+      "min": 0,
+      "max": 80,
+      "kind": "published",
+      "description": "Exhaust loss included in the GT rating",
+      "basis": "SGT-800 poster [S1]: no intake or exhaust loss"
+    },
+    "gt.igv_min": {
+      "value": 70,
+      "unit": "%",
+      "min": 40,
+      "max": 100,
+      "kind": "assumption",
+      "description": "Minimum air flow with inlet guide vanes closed, share of open flow",
+      "basis": "Typical range 60-75 % for industrial single-shaft units"
+    },
+    "gt.speed_exponent": {
+      "value": 1.5,
+      "unit": "-",
+      "min": 0,
+      "max": 4,
+      "kind": "assumption",
+      "description": "Exponent of corrected flow against corrected speed at open guide vanes",
+      "basis": "1 = constant volume flow; transonic front stages give higher values. Study in sensitivity analysis"
+    },
+    "gt.eta_c_curvature": {
+      "value": 0.25,
+      "unit": "-",
+      "min": 0,
+      "max": 2,
+      "kind": "assumption",
+      "description": "Compressor efficiency loss factor c in 1 - c(1 - phi)^2",
+      "basis": "Gives about 2 % relative loss at 70 % flow"
+    },
+    "steam.P_lp": {
+      "value": 7,
+      "unit": "bar",
+      "min": 2,
+      "max": 20,
+      "kind": "assumption",
+      "description": "LP steam pressure at turbine admission (absolute)",
+      "basis": "Common level for two-pressure units of this size"
+    },
+    "steam.T_lp": {
+      "value": 250,
+      "unit": "degC",
+      "min": 120,
+      "max": 350,
+      "kind": "assumption",
+      "description": "LP steam temperature",
+      "basis": "About 85 K superheat"
+    },
+    "hrsg.pinch": {
+      "value": 10,
+      "unit": "K",
+      "min": 2,
+      "max": 50,
+      "kind": "assumption",
+      "description": "HP evaporator pinch",
+      "basis": "Economic range is roughly 8-15 K for unfired units"
+    },
+    "hrsg.pinch_lp": {
+      "value": 10,
+      "unit": "K",
+      "min": 2,
+      "max": 50,
+      "kind": "assumption",
+      "description": "LP evaporator pinch",
+      "basis": "As HP"
+    },
+    "hrsg.approach_lp": {
+      "value": 6,
+      "unit": "K",
+      "min": 0,
+      "max": 40,
+      "kind": "assumption",
+      "description": "LP approach; also sets common economizer outlet temperature",
+      "basis": "Typical 5-12 K"
+    },
+    "hrsg.ua_exponent": {
+      "value": 0.6,
+      "unit": "-",
+      "min": 0,
+      "max": 1,
+      "kind": "assumption",
+      "description": "Exponent n in UA proportional to gas flow^n",
+      "basis": "Gas side controls; Nu ~ Re^0.6 for cross-flow over tube banks (Zukauskas)"
+    },
+    "hrsg.T_preheater_out": {
+      "value": 95,
+      "unit": "degC",
+      "min": 40,
+      "max": 150,
+      "kind": "assumption",
+      "description": "Condensate temperature after the HRSG preheater, design",
+      "basis": "Below deaerator saturation so deaeration still needs steam"
+    },
+    "dea.P": {
+      "value": 1.25,
+      "unit": "bar",
+      "min": 1.05,
+      "max": 10,
+      "kind": "assumption",
+      "description": "Deaerator pressure (absolute)",
+      "basis": "Slightly above atmospheric so non-condensables vent"
+    },
+    "st.eta_hp": {
+      "value": 87,
+      "unit": "%",
+      "min": 50,
+      "max": 95,
+      "kind": "assumption",
+      "description": "Dry isentropic efficiency, HP admission to LP admission",
+      "basis": "Typical of 40-50 MW industrial units"
+    },
+    "st.eta_lp": {
+      "value": 87,
+      "unit": "%",
+      "min": 50,
+      "max": 95,
+      "kind": "assumption",
+      "description": "Dry isentropic efficiency, LP admission to exhaust, leaving loss included",
+      "basis": "Typical of 40-50 MW industrial units"
+    },
+    "st.baumann": {
+      "value": 0.8,
+      "unit": "-",
+      "min": 0,
+      "max": 1.5,
+      "kind": "assumption",
+      "description": "Baumann wetness factor: efficiency loss per unit mean moisture",
+      "basis": "Published values are roughly 0.4-2; 1 is the classical rule"
+    },
+    "st.P_hp_min": {
+      "value": 50,
+      "unit": "bar",
+      "min": 5,
+      "max": 160,
+      "kind": "assumption",
+      "description": "Minimum HP pressure held by the turbine control valves (absolute)",
+      "basis": "Sliding pressure above, fixed pressure below; about 60 % of design"
+    },
+    "st.P_lp_min": {
+      "value": 4,
+      "unit": "bar",
+      "min": 1,
+      "max": 20,
+      "kind": "assumption",
+      "description": "Minimum LP pressure held by the admission valve (absolute)",
+      "basis": "About 60 % of design"
+    },
+    "cond.itd": {
+      "value": 27,
+      "unit": "K",
+      "min": 5,
+      "max": 60,
+      "kind": "assumption",
+      "description": "Air-cooled condenser: condensing temperature minus ambient, design",
+      "basis": "Typical initial temperature difference 20-35 K"
+    },
+    "cond.air_rise": {
+      "value": 18,
+      "unit": "K",
+      "min": 3,
+      "max": 45,
+      "kind": "assumption",
+      "description": "Air temperature rise through the condenser, design",
+      "basis": "Sets air flow; about two thirds of the initial difference"
+    },
+    "cond.subcooling": {
+      "value": 1,
+      "unit": "K",
+      "min": 0,
+      "max": 10,
+      "kind": "assumption",
+      "description": "Condensate subcooling",
+      "basis": "Small in a condensate tank with steam blanket"
+    },
+    "cond.fan_dp": {
+      "value": 120,
+      "unit": "Pa",
+      "min": 20,
+      "max": 400,
+      "kind": "assumption",
+      "description": "Fan total pressure rise",
+      "basis": "Typical for A-frame air-cooled condensers"
+    },
+    "cond.fan_eta": {
+      "value": 60,
+      "unit": "%",
+      "min": 30,
+      "max": 90,
+      "kind": "assumption",
+      "description": "Fan, gearbox and motor efficiency",
+      "basis": "Typical"
+    },
+    "pump.head_ratio": {
+      "value": 1.25,
+      "unit": "-",
+      "min": 1.02,
+      "max": 2,
+      "kind": "assumption",
+      "description": "Shut-off head over design head",
+      "basis": "Typical for flat multistage curves"
+    },
+    "bop.P_misc": {
+      "value": 1000,
+      "unit": "kW",
+      "min": 0,
+      "max": 10000,
+      "kind": "assumption",
+      "description": "Other auxiliary load (control, ventilation, gas compression excluded)",
+      "basis": "Order of magnitude for a 150 MW plant"
+    },
+    "pump.P_cep": {
+      "value": 9,
+      "unit": "bar",
+      "min": 2,
+      "max": 40,
+      "kind": "assumption",
+      "description": "Condensate pump discharge pressure, design (absolute)",
+      "basis": "Covers preheater, control valve and deaerator elevation; keeps condensate liquid"
+    },
+    "hrsg.dp_lp_line": {
+      "value": 6,
+      "unit": "%",
+      "min": 0,
+      "max": 20,
+      "kind": "assumption",
+      "description": "LP drum to turbine admission pressure loss, share of admission pressure",
+      "basis": "Typical superheater plus line loss"
+    },
+    "hrsg.dp_lp_feed": {
+      "value": 60,
+      "unit": "%",
+      "min": 5,
+      "max": 300,
+      "kind": "assumption",
+      "description": "LP feed pump discharge over LP drum pressure",
+      "basis": "Low drum pressure, so valve and static head are a large share"
+    },
+    "gt.T_exhaust_max": {
+      "value": 600,
+      "unit": "degC",
+      "min": 450,
+      "max": 680,
+      "kind": "assumption",
+      "description": "Exhaust temperature limit",
+      "basis": "Just above the highest exhaust temperature in the published SGT-800 ratings (data/published_gt_ratings.csv)"
+    },
+    "steam.T_max": {
+      "value": 540,
+      "unit": "degC",
+      "min": 300,
+      "max": 600,
+      "kind": "assumption",
+      "description": "HP steam temperature limit held by feedwater spray",
+      "basis": "Common limit for low-alloy steam piping and turbine inlet parts"
+    }
+  }
+}

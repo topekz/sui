@@ -1,4 +1,4 @@
-# Mathematical model: Stage 1
+# Mathematical model
 
 Symbols: `T` K, `P` Pa, `h` J/kg, `s` J/(kg K), `m` kg/s, `W` and `Q` W, `w` and `q` J/kg.
 
@@ -69,7 +69,7 @@ $$m_g(1-L)(h_{g,pp}-h_{g,stack})=m_{fw}(h_{eco}-h_{fw}),\qquad UA=\frac{Q}{\Delt
 
 $$\eta_{HRSG}=\frac{Q_{total}}{m_g\,(h_{g,in}-h_g(T_a))}$$
 
-Effectiveness-NTU for counter-flow, used in Stage 2:
+Effectiveness-NTU for counter-flow, used in section 7:
 
 $$\varepsilon=\frac{1-e^{-NTU(1-C_r)}}{1-C_re^{-NTU(1-C_r)}},\qquad C_r=0:\ \varepsilon=1-e^{-NTU}$$
 
@@ -97,9 +97,59 @@ W_p=\frac{m\,\Delta p}{\rho\,\eta_p\,\eta_{motor}}$$
 Fuel energy must equal the sum of net output, condenser heat, stack loss and all other losses. Each is calculated
 from its own component, so the sum is a real check. The error at design is below $10^{-9}$ of fuel energy.
 
-## 7. Assumptions
+## 7. Equipment at part load (Stage 2, `equipment/`, `simulation/plant_model.py`)
 
-Every parameter's value, limits and basis are in `data/reference_plant.json` (`python main.py --list`). Model assumptions:
+Every component is sized once at the design point. Subscript $d$ means design.
+
+**Compressor** (constant speed, guide-vane flow fraction $g$, vertical speed lines):
+
+$$\phi=\frac{m\sqrt{RT_1}/P_1}{(m\sqrt{RT_1}/P_1)_d}=g\left(\sqrt{\frac{R_dT_{1,d}}{RT_1}}\right)^{k},\qquad
+\eta_c=\eta_{c,d}\left[1-c(1-\phi)^2\right]$$
+
+**GT turbine** (choked first nozzle; parabolic efficiency over velocity ratio at constant speed):
+
+$$\frac{m_3\sqrt{R_3T_3}}{P_3}=\text{const},\qquad \frac{\eta_t}{\eta_{t,d}}=2\nu-\nu^2,\quad \nu=\sqrt{\frac{\Delta h_{s,d}}{\Delta h_s}}$$
+
+**GT load control.** Guide vanes close from 100 % flow to their minimum while firing is limited by $T_3\le T_{3,d}$ and
+$T_4\le T_{4,max}$, whichever is reached first. Below the minimum vane position only fuel is reduced.
+
+**HRSG.** Gas passes HP superheater, HP evaporator, LP superheater, HP economizer, LP evaporator, common economizer,
+condensate preheater. In each section
+
+$$Q=\varepsilon C_{min}(T_{g,in}-T_{c,in}),\qquad UA=UA_d\left(\frac{m_g}{m_{g,d}}\right)^n,\qquad C=\frac{Q}{\Delta T}$$
+
+$C$ is iterated with real steam properties, which makes the result identical to $Q=UA\,\Delta T_{lm}$. Steam flow follows from
+$m_{ev}=[Q_{ev}-m_{fw}(h_f-h_{fw})]/(h_g-h_f)$. Spray water limits HP steam temperature:
+
+$$m_{sp}=m_{ev}\frac{h_{s}-h_{max}}{h_{max}-h_{w}}$$
+
+**Steam turbine.** Stodola's ellipse for each section and Baumann's wetness correction with mean moisture $\bar y$:
+
+$$m=K\sqrt{\frac{P_{in}^2-P_{out}^2}{P_{in}v_{in}}},\qquad \eta=\eta_{dry}(1-a\bar y)$$
+
+Pressure slides with flow down to a set minimum, then control valves throttle at constant enthalpy.
+
+**Condenser** (coolant is air or water):
+
+$$T_c=T_{in}+\frac{Q}{\varepsilon C},\qquad \varepsilon=1-e^{-UA/C}$$
+
+**Pumps and fans** (speed ratio $n$, flow ratio $q$):
+
+$$\Delta p=n^2\Delta p_0-(\Delta p_0-\Delta p_d)q^2,\qquad \eta=\eta_d\left[2\frac qn-\left(\frac qn\right)^2\right],\qquad P_{fan}\propto\rho n^3$$
+
+Feedwater and condensate pumps run at constant speed. The surplus head is lost in the control valve and stays in the water
+as heat.
+
+**Generator** (load ratio $x$): $L=L_{mech}+L_{gen}(1+x^2)/2$.
+
+**Plant solution.** Eight unknowns per operating point: HP and LP steam flow, economizer outlet temperature, HP and LP
+pressure, condensing temperature, deaerator steam and spray flow. They are solved together (Powell hybrid method) to a
+scaled residual below $10^{-7}$. The first law is not one of the equations, so its closure is an independent check.
+
+## 8. Assumptions
+
+Every parameter's value, limits and basis are in `data/reference_plant.json` and `data/ccgt_2x2x1.json`
+(`python main.py --plant --list`). Model assumptions:
 steady flow, negligible kinetic and potential energy, ideal gases, complete combustion, dry saturated steam leaving the
 drum, make-up water at condensate temperature.
 
@@ -107,7 +157,7 @@ drum, make-up water at condensate temperature.
 ratio 0.025: the same species set gives a difference of 0.02 K with identical property data. Allowing full equilibrium
 (NO, OH, CO) with GRI-Mech 3.0 lowers the flame temperature by about 4.7 K.
 
-## 8. References
+## 9. References
 
 1. McBride, B.J., Gordon, S., Reno, M.A. *Coefficients for Calculating Thermodynamic and Transport Properties of
    Individual Species*. NASA TM-4513, 1993. https://ntrs.nasa.gov/citations/19940013151
@@ -117,3 +167,5 @@ ratio 0.025: the same species set gives a difference of 0.02 K with identical pr
 5. Siemens Energy. *Industrial gas turbine SGT-800* (poster), 27 January 2023. Link in `data/reference_plant.json` [S1].
 6. Siemens Energy. *Gas turbines at combined-cycle power plants, technical data*, 21 January 2025. Same file [S2].
 7. ISO 2314, ISO 3977-2, ISO 6976. Named from general knowledge; consult the standards before citing.
+8. Stodola's ellipse law, Baumann's rule, Zukauskas's tube-bank correlation and the pump affinity laws are quoted from
+   general knowledge. Find and check a textbook source for each before citing it (status: `to confirm`).
