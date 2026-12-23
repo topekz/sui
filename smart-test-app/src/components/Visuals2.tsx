@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { LeverItem, Visual } from '../content/types';
 
 const ROLE = { known: 'var(--kn)', unknown: 'var(--un)', answer: 'var(--an)', ghost: 'var(--soft)' };
-const Frame = ({ w, h, label, children }: { w: number; h: number; label: string; children: React.ReactNode }) => <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="mx-auto block h-auto w-full" style={{ maxWidth: w * 1.35 }}>{children}</svg>;
+export const Frame = ({ w, h, label, children }: { w: number; h: number; label: string; children: React.ReactNode }) => <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} className="mx-auto block h-auto w-full" style={{ maxWidth: w * 1.35 }}>{children}</svg>;
 type V<K extends Visual['k']> = Omit<Extract<Visual, { k: K }>, 'k' | 'caption'>;
 
 /** Seconds since mount, restarting every `loop` seconds. Stays at 0 when the viewer asked for reduced motion. */
-function useClock(loop: number) {
+export function useClock(loop: number) {
   const [t, setT] = useState(0), t0 = useRef(0);
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -20,7 +20,8 @@ function useClock(loop: number) {
 /** Free response after release from rest at x = 1. */
 const decay = (t: number, z: number, w: number) => { const e = Math.exp(-z * w * t), q = Math.sqrt(Math.abs(1 - z * z)) * w; return Math.abs(1 - z) < 1e-6 ? e * (1 + w * t) : z < 1 ? e * (Math.cos(q * t) + ((z * w) / q) * Math.sin(q * t)) : e * (Math.cosh(q * t) + ((z * w) / q) * Math.sinh(q * t)); };
 
-export function PlotView({ curves, marks = [], xl, yl, y, ticks }: V<'plot'>) {
+/** `live`: drawn at once, for graphs that follow a slider. */
+export function PlotView({ curves, marks = [], xl, yl, y, ticks, live }: V<'plot'> & { live?: boolean }) {
   const W = 480, H = 300, L = 46, R = 20, T = 22, B = 40, all = curves.flatMap((c) => c.pts).concat(marks.map((m) => [m.x, m.y]));
   const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), a = y?.[0] ?? Math.min(...all.map((p) => p[1])), b = y?.[1] ?? Math.max(...all.map((p) => p[1])), pad = y ? 0 : (b - a) * 0.08 || 1, y0 = a - pad, y1 = b + pad;
   const X = (v: number) => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - R), Y = (v: number) => H - B - ((Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0)) * (H - T - B), zero = y0 < 0 && y1 > 0 ? Y(0) : H - B;
@@ -29,13 +30,13 @@ export function PlotView({ curves, marks = [], xl, yl, y, ticks }: V<'plot'>) {
     <text x={W - 8} y={H - 6} textAnchor="end" fontSize={14} fontWeight={600}>{xl}</text><text x={L + 7} y={T} fontSize={14} fontWeight={600}>{yl}</text>
     {ticks?.x?.map(([v, t]) => <g key={t}><line x1={X(v)} x2={X(v)} y1={zero - 4} y2={zero + 4} stroke="var(--soft)" /><text x={X(v)} y={H - B + 18} textAnchor="middle" fontSize={12.5}>{t}</text></g>)}
     {ticks?.y?.map(([v, t]) => <g key={t}><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="var(--line)" strokeDasharray="4 4" /><text x={L - 5} y={Y(v) + 4} textAnchor="end" fontSize={12.5}>{t}</text></g>)}
-    {curves.map((c, i) => { const d = c.pts.map((p, k) => `${k ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(''), e = c.pts[c.pts.length - 1]; return <g key={i + d}><path d={d} fill="none" stroke={ROLE[c.role]} strokeWidth={c.dash ? 2 : 3.2} strokeLinejoin="round" pathLength={c.dash ? undefined : 1} strokeDasharray={c.dash ? '7 5' : undefined} className={c.dash ? '' : 'draw'} style={{ animationDelay: `${i * 0.25}s` }} />{c.label && <text x={Math.min(X(e[0]), W - 6)} y={Math.max(14, Y(e[1]) - 8)} textAnchor="end" fontSize={13} fontWeight={650} style={{ fill: ROLE[c.role] }}>{c.label}</text>}</g>; })}
+    {curves.map((c, i) => { const d = c.pts.map((p, k) => `${k ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(''), e = c.pts[c.pts.length - 1]; return <g key={live ? i : i + d}><path d={d} fill="none" stroke={ROLE[c.role]} strokeWidth={c.dash ? 2 : 3.2} strokeLinejoin="round" pathLength={c.dash || live ? undefined : 1} strokeDasharray={c.dash ? '7 5' : undefined} className={c.dash || live ? '' : 'draw'} style={{ animationDelay: `${i * 0.25}s` }} />{c.label && <text x={Math.min(X(e[0]), W - 6)} y={Math.max(14, Y(e[1]) - 8)} textAnchor="end" fontSize={13} fontWeight={650} style={{ fill: ROLE[c.role] }}>{c.label}</text>}</g>; })}
     {marks.map((m) => <g key={m.t + m.x}><circle cx={X(m.x)} cy={Y(m.y)} r={5} fill={ROLE[m.role ?? 'unknown']} /><text x={X(m.x) + (X(m.x) > W - 60 ? -8 : 8)} y={Y(m.y) + (m.below ? 18 : -8)} textAnchor={X(m.x) > W - 60 ? 'end' : 'start'} fontSize={14} fontWeight={700}>{m.t}</text></g>)}
   </Frame>;
 }
 
 const zig = (x: number, a: number, b: number) => { const n = 7, s = (b - a) / (n + 2); let d = `M${x} ${a}L${x} ${a + s}`; for (let i = 0; i < n; i++) d += `L${x + (i % 2 ? -8 : 8)} ${a + s * (i + 1.5)}`; return `${d}L${x} ${b - s}L${x} ${b}`; };
-const Spring = ({ x, a, b, c }: { x: number; a: number; b: number; c: string }) => <path d={zig(x, a, b)} fill="none" stroke={c} strokeWidth={2.6} strokeLinejoin="round" />;
+export const Spring = ({ x, a, b, c }: { x: number; a: number; b: number; c: string }) => <path d={zig(x, a, b)} fill="none" stroke={c} strokeWidth={2.6} strokeLinejoin="round" />;
 const Damper = ({ x, a, b, c }: { x: number; a: number; b: number; c: string }) => { const m = (a + b) / 2; return <g stroke={c} strokeWidth={2.6} fill="none"><path d={`M${x} ${a}V${m}M${x - 9} ${m}H${x + 9}M${x - 13} ${m - 10}V${m + 14}H${x + 13}V${m - 10}M${x} ${m + 14}V${b}`} /></g>; };
 const Wall = ({ x, y, up, w = 34 }: { x: number; y: number; up: boolean; w?: number }) => <g stroke="var(--soft)"><line x1={x - w / 2} x2={x + w / 2} y1={y} y2={y} strokeWidth={3} />{Array.from({ length: 5 }, (_, i) => <line key={i} x1={x - w / 2 + (i * w) / 4} y1={y} x2={x - w / 2 + (i * w) / 4 + (up ? 6 : -6)} y2={y + (up ? -7 : 7)} />)}</g>;
 

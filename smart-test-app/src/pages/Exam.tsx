@@ -5,6 +5,7 @@ import { problemWith } from '../engine/marking';
 import { H1, H2, Panel, Rich, Tag, clock } from '../components/ui';
 import { PartInput, Statement } from '../components/PartInput';
 import { go } from '../router';
+import { award, missed } from '../store/learn';
 import { subject } from '../content/subjects';
 import type { SubjectId } from '../content/types';
 import { get, set, useStore, type LiveExam } from '../store/store';
@@ -13,6 +14,9 @@ export function finishExam() {
   const l = get().live; if (!l) return;
   const items = l.items.map((i) => { const answers = l.answers[i.q] ?? {}; return { ...i, answers, parts: markQuestion(getQuestion(i.q, i.v), answers).parts }; });
   set((z) => ({ live: null, exams: [{ id: l.id, mode: l.mode, startedAt: l.startedAt, usedSec: Math.round((Math.min(Date.now(), l.endsAt) - l.startedAt) / 1000), minutes: l.minutes, items }, ...z.exams].slice(0, 30) }));
+  const Q = items.map((i) => ({ i, q: getQuestion(i.q, i.v) }));
+  missed(Q.flatMap(({ i, q }) => q.parts.filter((p) => i.parts.some((x) => x.id === p.id && x.got < x.marks)).map((p) => p.formula)));
+  award(3 * items.reduce((t, i) => t + i.parts.reduce((u, p) => u + p.got, 0), 0), `exam:${l.id}`);
   go(`results-${l.id}`);
 }
 export function Exam({ sid }: { sid: SubjectId }) { const s = useStore(); return s.live ? <Running x={s.live} /> : <Setup sid={sid} />; }
@@ -37,7 +41,7 @@ function Running({ x }: { x: LiveExam }) {
   const jump = (at: number) => { upd({ at }); setAsk(false); scrollTo(0, 0); };
   const flag = x.flags.includes(it.q), blanks = x.items.reduce((s, I, i) => s + getQuestion(I.q, I.v).parts.length - answered(i), 0);
   return <div>
-    <div className="sticky top-[68px] z-10 mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-[var(--navy)] p-3 text-white lg:top-3"><div role="timer" aria-label="Time left" className={`min-w-24 text-2xl font-bold tabular-nums ${left < 300 ? 'text-[#ffb27d]' : ''}`}>{clock(left)}</div>
+    <div className="sticky top-[68px] z-10 mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-[var(--subj)] p-3 text-white lg:top-3"><div role="timer" aria-label="Time left" className={`min-w-24 text-2xl font-bold tabular-nums ${left < 300 ? 'text-[#ffb27d]' : ''}`}>{clock(left)}</div>
       <div className="flex flex-wrap gap-1.5">{x.items.map((I, i) => { const n = answered(i), all = getQuestion(I.q, I.v).parts.length; return <button key={I.q} aria-current={i === x.at ? 'true' : undefined} aria-label={`Question ${i + 1}, ${n} of ${all} parts answered${x.flags.includes(I.q) ? ', flagged' : ''}`} onClick={() => jump(i)} className={`relative h-11 min-w-11 rounded-lg border-2 font-bold ${i === x.at ? 'border-white bg-white text-[#0b1d3a]' : n === all ? 'border-[#7fe09a] text-[#7fe09a]' : 'border-white/40'}`}>{i + 1}{x.flags.includes(I.q) && <span aria-hidden className="absolute -right-1 -top-1 size-3 rounded-full bg-[#ffb27d]" />}</button>; })}</div>
       <button className="ml-auto min-h-11 rounded-lg border-2 border-white/50 px-4 font-semibold" onClick={() => jump(x.items.length)}>Review and submit</button></div>
     {review ? <><H1>Review your answers</H1><ul className="mb-6 divide-y divide-line border-y border-line">{x.items.map((I, i) => { const Q = getQuestion(I.q, I.v), n = answered(i); return <li key={I.q} className="flex flex-wrap items-center gap-3 py-3"><span className="min-w-0 flex-1 basis-60"><strong>Question {i + 1}</strong> {Q.title}</span><Tag tone={n === Q.parts.length ? 'an' : 'un'}>{n} of {Q.parts.length} parts ready</Tag>{x.flags.includes(I.q) && <Tag tone="un">Flagged</Tag>}<button className="btn" onClick={() => jump(i)}>Go to question</button></li>; })}</ul>

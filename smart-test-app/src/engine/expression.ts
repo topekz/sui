@@ -68,6 +68,8 @@ export function evaluate(n: Node, v: Record<string, number>): number {
     }
   }
 }
+/** One symbol, or a number already in brackets: safe to raise to a power as it stands. */
+const simple = (t: string) => /^(\\?[a-zA-Z]|\\[a-zA-Z]+)(_(\w|\{[^}]*\}))?$|^\([^()]*\)$/.test(t);
 export function toTex(n: Node, sym: Record<string, string>): string {
   const wrap = (c: Node) => (c.t === 'bin' && (c.op === '+' || c.op === '-')) || c.t === 'neg' ? `\\left(${toTex(c, sym)}\\right)` : toTex(c, sym);
   switch (n.t) {
@@ -78,7 +80,7 @@ export function toTex(n: Node, sym: Record<string, string>): string {
     case 'sqrt': return `\\sqrt{${toTex(n.a, sym)}}`;
     case 'bin':
       if (n.op === '/') return `\\frac{${toTex(n.a, sym)}}{${toTex(n.b, sym)}}`;
-      if (n.op === '^') return `${n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'var' ? `\\left(${toTex(n.a, sym)}\\right)` : toTex(n.a, sym)}^{${toTex(n.b, sym)}}`;
+      if (n.op === '^') return n.a.t === 'var' && simple(sym[n.a.n] ?? n.a.n) ? `{${sym[n.a.n] ?? n.a.n}}^{${toTex(n.b, sym)}}` : `${n.a.t === 'bin' || n.a.t === 'neg' || n.a.t === 'var' ? `\\left(${toTex(n.a, sym)}\\right)` : toTex(n.a, sym)}^{${toTex(n.b, sym)}}`;
       if (n.op === '*') return `${wrap(n.a)}${n.b.t === 'num' ? '\\times ' : '\\,'}${wrap(n.b)}`;
       return `${toTex(n.a, sym)} ${n.op} ${n.op === '-' ? wrap(n.b) : toTex(n.b, sym)}`;
   }

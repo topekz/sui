@@ -19,10 +19,13 @@ Your progress is saved in that browser. Keep the file in the same place: moving 
 
 Pick your subject at the top of the menu. On a phone, press Menu first.
 
-1. **Syllabus explorer:** pick a lesson. Beginner mode is plain language, Engineering mode is exam language.
-2. **Animated tutor:** watch a question solved one step at a time.
-3. **Practice questions:** try first, then press **Show answer** on any part. A wrong answer shows the step to look at. Parts you opened before submitting do not count in your progress.
-4. **Test simulator:** sit a timed test, then follow the revision order in the report.
+1. **Dashboard:** press the yellow button. It opens the lesson to do next. Each lesson has seven steps: Understand, Visualise, Remember, Follow, Practise, Recall, Master. You can open any step at any time.
+2. **Memory trainer:** a few minutes a day. Formulas come back after 1, 3, 7, 16 and 35 days, and sooner if you miss one.
+3. **Formula library:** open a formula to move its values, rearrange it and see the common mistakes.
+4. **Quick quiz:** choose a topic, level and length. Wrong answers are explained.
+5. **Animated tutor:** watch a question solved one step at a time.
+6. **Practice questions:** try first, then press **Show answer** on any part. A wrong answer shows the step to look at. Parts you opened before submitting do not count in your progress.
+7. **Test simulator:** sit a timed test, then follow the revision order in the report.
 
 ## Full screen
 

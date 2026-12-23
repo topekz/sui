@@ -37,7 +37,7 @@ export function Player({ scenes, start = 0, autoPlay = false, onDone }: { scenes
           <div className="mb-2 flex flex-wrap items-center gap-2"><Tag tone="act">{scene.op}</Tag><span className="text-sm text-soft">Step {cur.s + 1} of {scenes.length}</span></div>
           <h3 className="mb-2 text-xl">{scene.title}</h3>
           <p className="mb-4 max-w-[62ch]"><Rich t={scene.why} /></p>
-          <div className="space-y-2.5">{scene.tex.slice(0, cur.l + 1).map((t, k) => <div key={`${cur.s}-${k}`} className={`line-in rounded-lg px-3 py-1 ${k === cur.l ? 'bg-raise' : ''}`}><Tex t={t} block /></div>)}</div>
+          <div className="space-y-2.5">{scene.tex.slice(0, cur.l + 1).map((t, k) => <div key={`${cur.s}-${k}`} className={`line-in rounded-lg px-3 py-1 ${k === cur.l ? 'bg-page' : ''}`}><Tex t={t} block /></div>)}</div>
         </div>
         <div className="flex min-w-0 flex-col justify-center">{visual && <VisualView v={visual} />}</div>
       </div>

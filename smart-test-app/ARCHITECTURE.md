@@ -13,7 +13,7 @@ React, TypeScript, Vite and Tailwind. No server, no account, no network request 
 
 ## Decisions
 
-- **One HTML file.** `vite-plugin-singlefile` puts everything in one page, so a student can double-click it. The cost is a file of about 2.8 MB.
+- **One HTML file.** `vite-plugin-singlefile` puts everything in one page, so a student can double-click it. The cost is a file of about 3 MB.
 - **Hash routes.** They work when the page is opened from disk.
 - **Answers are calculated.** Question data goes through `engine/mechanics.ts`, which also feeds the solution and the animation, so they cannot disagree. Tests re-derive answers separately.
 - **Wrong answers are matched to known mistakes.** Each numeric part lists "traps": the value a common mistake produces and the reason. An unmatched answer gets the correct method without a guess at the cause.
@@ -23,6 +23,15 @@ React, TypeScript, Vite and Tailwind. No server, no account, no network request 
 - **Short text** is checked by keywords. It cannot judge reasoning.
 - **Progress** is in `localStorage` under `smart-test:semm2223-t2:v1`. It stays in one browser and is not backed up.
 - **Animations** are step data (`Scene`) drawn by one SVG player, so a new example needs no new animation code. Reduced-motion settings are respected.
+
+## Learning features
+
+- **Calculable formulas** are in `content/calcs.ts`: an expression, the range of each value, and common slips. `engine/rearrange.ts` solves the expression for an unknown and records each step, so the working is never typed by hand.
+- **Quick questions** are built in `engine/exercise.ts` from the formulas, `content/memory.ts` (gap, wrong options, memory aid) and `content/drills.ts` (Differential Equations). `components/Exercise.tsx` shows them; the trainer, quiz and lessons share it.
+- **Points, streak, badges and review dates** are in `store/learn.ts`. One-off rewards have a key, so the same work cannot earn them twice. Older saves are given points for work already done.
+- **Working opens one line at a time** (`Steps`). Show answer still opens the final answer at once.
+
+A new formula needs an entry in `memory.ts`, and one in `calcs.ts` if it can be calculated.
 
 ## Subjects and packs
 

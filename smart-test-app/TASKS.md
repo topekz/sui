@@ -31,6 +31,15 @@
 - [x] Applied Thermodynamics: 14 lessons, 22 animations, six questions
 - [x] Worked answers checked by substitution, integration, simulation or against the slides
 
+### Version 4: interactive learning
+
+- [x] Seven-step lesson path, with an interactive picture in every lesson
+- [x] Formula pages: tap a symbol, move values, rearrange line by line, common mistakes
+- [x] Memory trainer with spaced repetition, flashcards, games and a mistakes list
+- [x] Quick quiz with three levels and explained answers
+- [x] Points, streak, daily goal, badges and personal bests
+- [x] New design, dashboard and phone tab bar
+
 ## Possible next steps
 
 - [ ] Confirm the topics of Test 2 with the lecturer, then set the default test to match

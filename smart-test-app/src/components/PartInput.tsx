@@ -4,6 +4,9 @@ import { problemWith } from '../engine/marking';
 import { parse, toTex } from '../engine/expression';
 import { Rich, Tex } from './ui';
 import { VisualView } from './Visuals';
+import { Steps, toSteps } from './Exercise';
+import { formula } from '../content/formulas';
+import { lesson } from '../content/lessons';
 
 export const Statement = ({ q }: { q: Question }) => <div className={q.figure ? 'grid items-center gap-6 lg:grid-cols-[1.1fr_1fr]' : ''}><div className="max-w-[70ch] space-y-3">{q.statement.map((p) => <p key={p}><Rich t={p} /></p>)}</div>{q.figure && <VisualView v={q.figure} />}</div>;
 
@@ -31,7 +34,7 @@ export function PartFeedback({ q, p, a, r, onStep, onMark }: { q: Question; p: P
     {!ok && <><p className="mt-1 text-soft">Your answer: <Rich t={showAnswer(p, a)} /></p><p className="mt-2"><strong>Step to look at:</strong> <Rich t={q.solution[p.step].title} /></p><p className="mt-1"><strong>What happened:</strong> <Rich t={r.misconception} /></p></>}
     {p.kind === 'text' && <div className="mt-2"><ul className="space-y-1">{p.points.map((k, i) => <li key={k.label}><span className={r.points?.[i] ? 'text-an' : 'text-un'}>{r.points?.[i] ? 'Found: ' : 'Not found: '}</span><Rich t={k.label} /></li>)}</ul><p className="mt-2"><strong>Model answer:</strong> <Rich t={p.model} /></p>
       {onMark && <label className="mt-2 flex flex-wrap items-center gap-2">The keyword check is only a guide. Your mark:<select className="field" value={r.got} onChange={(e) => onMark(Number(e.target.value))}>{Array.from({ length: p.marks + 1 }, (_, i) => <option key={i}>{i}</option>)}</select></label>}</div>}
-    {!ok && <div className="mt-3"><strong>Correct method.</strong> <Rich t={p.methodNote} />{p.method.map((m) => <Tex key={m} t={m} block />)}</div>}
+    {!ok && <div className="mt-3"><p><strong>Idea to revisit:</strong> <a className="prose-link" href={`#lesson-${p.lesson}`}>{lesson(p.lesson).title}</a></p>{p.formula && <div className="mt-1"><strong>Formula to use:</strong> <a className="prose-link" href={`#formula-${p.formula}`}>{formula(p.formula).name}</a><Tex t={formula(p.formula).tex} block /></div>}<p className="mt-3 mb-1 font-bold">Correct method</p><Steps steps={toSteps(p.methodNote, p.method)} /></div>}
     {!ok && onStep && <button className="btn mt-3" onClick={() => onStep(p.step)}>Show this step in the solution</button>}
   </div>;
 }
